@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>2次関数の最大・最小ドリル</title>
+<meta name="claude:search" content="2次関数 y=a(x-p)^2+q の最大値・最小値を練習する数学ドリル。単元メニューから10問ずつ出題し、解説・正答率・間違えた問題の復習がある。軸が動く・範囲が動く・範囲が広がる場合のグラフも動かして確かめられる。数学I 高校数学。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f4b8f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="数学ドリル">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#fafaf7;--fg:#1d2433;--mut:#667085;--card:#fff;--line:#dfe3ea;--grid:#eceff4;--curve:#2f4b8f;--band:rgba(47,75,143,.10);--max:#d9402b;--min:#1b7f5c;--acc:#2f4b8f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--fg:#e8ebf2;--mut:#98a2b3;--card:#1a1f2a;--line:#2d3444;--grid:#232a38;--curve:#8fb0ff;--band:rgba(143,176,255,.13);--max:#ff7a66;--min:#4fd1a1;--acc:#8fb0ff}}
+:root[data-theme="dark"]{--bg:#12151c;--fg:#e8ebf2;--mut:#98a2b3;--card:#1a1f2a;--line:#2d3444;--grid:#232a38;--curve:#8fb0ff;--band:rgba(143,176,255,.13);--max:#ff7a66;--min:#4fd1a1;--acc:#8fb0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.2rem;margin:4px 0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1;min-width:30%;padding:10px 6px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;font-size:.9rem;cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
+.eq{font-size:1.05rem;font-weight:700;text-align:center;margin:2px 0 8px}
+.row{display:grid;grid-template-columns:5.5em 1fr 3.5em;align-items:center;gap:8px;margin:6px 0;font-size:.9rem}
+.row input{width:100%;accent-color:var(--acc)}
+.row output{text-align:right;font-variant-numeric:tabular-nums}
+.row.act label{color:var(--acc);font-weight:700}
+.btns{display:flex;gap:8px;margin-top:8px}
+.btns button{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;font-size:.9rem}
+.btns button.p{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+.res p{margin:4px 0}
+.mx{color:var(--max);font-weight:700}.mn{color:var(--min);font-weight:700}
+.note{color:var(--mut);font-size:.85rem}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.tb .th,.tb .tr{display:grid;grid-template-columns:1fr 1.5fr 1.5fr;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.82rem}
+.tb .th{color:var(--mut);font-weight:700}.tb .tr.on{background:var(--band);outline:1.5px solid var(--acc);border-radius:6px}
+.tb .tr .mn{color:var(--min);font-weight:400}.tb .tr .mx{color:var(--max);font-weight:400}
+.warn{border:1.5px solid var(--max);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:.85rem}
+.back{background:none;border:0;color:var(--acc);font-size:.95rem;padding:6px 0;cursor:pointer}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uc{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;cursor:pointer;font-size:.9rem}
+.uc:disabled{opacity:.5}.wide{grid-column:1/-1}
+.bar{height:6px;border-radius:3px;background:var(--grid);overflow:hidden}.bar i{display:block;height:100%;background:var(--min)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem;cursor:pointer}
+.opt:disabled{color:var(--fg);opacity:1}.opt.ok{background:var(--band);outline:2px solid var(--min)}.opt.ng{outline:2px solid var(--max)}
+.qt{font-size:1.05rem;font-weight:700;line-height:1.7;margin:6px 0 10px}
+.fb{margin-top:10px;padding:10px;border-radius:10px;border:1.5px solid var(--line);font-size:.9rem}.fb.ok{border-color:var(--min)}.fb.ng{border-color:var(--max)}
+.fb button{margin:4px 6px 0 0;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}.fb button.p{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<main id="home">
+<h1>数学ドリル　2次関数の最大・最小</h1>
+<div class="card"><div id="hsum"></div></div>
+<div class="menu" id="hmenu"></div>
+<div class="menu" style="margin-top:8px"><button class="uc wide" id="hrev" onclick="start('review',1)"></button><button class="uc wide" onclick="go('graph')"><b>グラフで確かめる</b><span class="note">軸・範囲を動かして、最大・最小と場合分けを見る</span></button></div>
+<p style="text-align:center"><button class="back" id="hreset">記録をリセット</button></p>
+</main>
+<main id="graph" hidden>
+<button class="back" id="gback">← 戻る</button>
+<h1>2次関数の最大・最小　― 軸・範囲を動かして場合分けを見る</h1>
+<div class="tabs" id="tabs">
+  <button data-m="1" class="on">軸が動く</button>
+  <button data-m="2">範囲が動く</button>
+  <button data-m="3">範囲が広がる</button>
+</div>
+<div class="card">
+  <div class="eq" id="eq"></div>
+  <canvas id="cv"></canvas>
+  <div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大　<span class="sw" style="background:var(--min)"></span>最小　破線：軸　帯：定義域</div>
+</div>
+<div class="card"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg);margin-bottom:4px"></div><canvas id="cv2" style="aspect-ratio:16/9"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div>
+<div class="card" id="tbl"></div>
+<div class="card" id="ctl">
+  <div class="row" data-k="a"><label>a（開き）</label><input type="range" min="-2" max="2" step="0.5"><output></output></div>
+  <div class="row" data-k="p"><label>軸 p</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
+  <div class="row" data-k="q"><label>頂点 q</label><input type="range" min="-5" max="5" step="0.5"><output></output></div>
+  <div class="row" data-k="L"><label>範囲の左端</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
+  <div class="row" data-k="R"><label>範囲の右端</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
+  <div class="btns"><button class="p" id="play">▶ 自動で動かす</button><button id="reset">リセット</button></div>
+</div>
+<div class="card res" id="res"></div>
+<div class="card"><div class="btns" style="margin:0 0 8px"><button class="p" id="newp">問題を出す</button><button id="showa" style="display:none">答えを見る</button></div><div id="pbody"></div></div>
+<p class="note" id="off" style="text-align:center"></p>
+</main>
+<main id="drill" hidden><button class="back" onclick="go('home')">← メニュー</button><div class="card" id="dq"></div></main>
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let S={a:1,p:2,q:-1,L:0,R:4},mode=1,playing=false,t=0,raf=null,W=4;
+const PRE={1:{a:1,p:-2,q:-1,L:0,R:4},2:{a:1,p:2,q:-1,L:-3,R:0},3:{a:1,p:2,q:-1,L:0,R:0.5}};
+const ACT={1:'p',2:'L',3:'R'};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f=x=>S.a*(x-S.p)**2+S.q;
+const fm=n=>{let s=(Math.round(n*100)/100).toString();return s.replace('-','−')};
+function info(){
+  const {a,p,L,R}=S;
+  const cand=[[L,f(L)],[R,f(R)]];
+  if(p>=L&&p<=R)cand.push([p,f(p)]);
+  const vals=cand.map(c=>c[1]);
+  const mx=Math.max(...vals),mn=Math.min(...vals);
+  const xs=v=>[...new Set(cand.filter(c=>Math.abs(c[1]-v)<1e-9).map(c=>c[0]))];
+  const mid=(L+R)/2;
+  let cmin,cmax;
+  if(a===0){cmin=cmax='a=0 のため 1次関数（定数）';}
+  else{
+    const near=p<L?'軸が範囲の左':p>R?'軸が範囲の右':'軸が範囲内';
+    const vtx=`${near}（軸 p=${fm(p)}）`;
+    const edge=(p<mid)?`軸が中央 ${fm(mid)} より左 → 右端 x=${fm(R)}`:(p>mid)?`軸が中央 ${fm(mid)} より右 → 左端 x=${fm(L)}`:`軸が中央 ${fm(mid)} と一致 → 両端`;
+    const vmin=p<L?`軸が範囲の左 → 左端 x=${fm(L)}`:p>R?`軸が範囲の右 → 右端 x=${fm(R)}`:`軸が範囲内 → 頂点 x=${fm(p)}`;
+    if(a>0){cmin=vmin;cmax=edge;}
+    else{cmax=vmin;cmin=edge;}
+  }
+  return {mx,mn,xmax:xs(mx),xmin:xs(mn),cmin,cmax};
+}
+function draw(){
+  const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const X0=-5,X1=9,Y0=-8,Y1=12;
+  const sx=x=>(x-X0)/(X1-X0)*w, sy=y=>h-(y-Y0)/(Y1-Y0)*h;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px system-ui';ctx.textAlign='center';
+  for(let x=Math.ceil(X0);x<=X1;x++){ctx.strokeStyle=x===0?css('--mut'):css('--grid');ctx.lineWidth=x===0?1.3:1;ctx.beginPath();ctx.moveTo(sx(x),0);ctx.lineTo(sx(x),h);ctx.stroke();if(x!==0){ctx.fillStyle=css('--mut');ctx.fillText(fm(x),sx(x),sy(0)+13)}}
+  for(let y=Math.ceil(Y0);y<=Y1;y+=2){ctx.strokeStyle=y===0?css('--mut'):css('--grid');ctx.lineWidth=y===0?1.3:1;ctx.beginPath();ctx.moveTo(0,sy(y));ctx.lineTo(w,sy(y));ctx.stroke();if(y!==0){ctx.textAlign='left';ctx.fillStyle=css('--mut');ctx.fillText(fm(y),sx(0)+4,sy(y)-3);ctx.textAlign='center'}}
+  // range band
+  ctx.fillStyle=css('--band');ctx.fillRect(sx(S.L),0,sx(S.R)-sx(S.L),h);
+  ctx.strokeStyle=css('--acc');ctx.lineWidth=1.5;ctx.setLineDash([]);
+  [S.L,S.R].forEach(x=>{ctx.beginPath();ctx.moveTo(sx(x),0);ctx.lineTo(sx(x),h);ctx.stroke()});
+  // axis
+  ctx.setLineDash([6,5]);ctx.strokeStyle=css('--mut');ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(sx(S.p),0);ctx.lineTo(sx(S.p),h);ctx.stroke();ctx.setLineDash([]);
+  // curve full (thin) and in-range (thick)
+  const path=(a,b,lw,al)=>{ctx.globalAlpha=al;ctx.lineWidth=lw;ctx.strokeStyle=css('--curve');ctx.beginPath();let st=true;for(let x=a;x<=b+1e-9;x+=(X1-X0)/400){const y=f(x);if(st){ctx.moveTo(sx(x),sy(y));st=false}else ctx.lineTo(sx(x),sy(y))}ctx.stroke();ctx.globalAlpha=1};
+  path(X0,X1,1.5,.35);
+  if(S.R>S.L)path(S.L,S.R,4,1);
+  // points
+  const I=info();
+  const dot=(x,y,c,lab,dy)=>{const px=sx(x),py=sy(y);if(py<0||py>h)return;ctx.fillStyle=c;ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();ctx.strokeStyle=css('--card');ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=c;ctx.font='bold 12px system-ui';ctx.fillText(lab,Math.min(w-30,Math.max(30,px)),py+dy)};
+  I.xmin.forEach(x=>dot(x,I.mn,css('--min'),'最小 '+fm(I.mn),I.mn<=I.mx&&S.a>0?20:18));
+  I.xmax.forEach(x=>dot(x,I.mx,css('--max'),'最大 '+fm(I.mx),-12));
+  ctx.font='11px system-ui';ctx.fillStyle=css('--acc');
+  ctx.fillText('p='+fm(S.p),Math.min(w-20,Math.max(20,sx(S.p))),12);
+}
+let PB=null,ans=false;
+const FE=(a,pp,q,xs='x')=>{const c=a===1?'':a===-1?'−':fm(a);let b;if(typeof pp==='string')b='('+xs+'−'+pp+')';else b=pp===0?(/[+−]/.test(xs)?'('+xs+')':xs):'('+xs+(pp>0?'−':'+')+fm(Math.abs(pp))+')';return c+b+'²'+(q===0?'':(q>0?'+':'−')+fm(Math.abs(q)))};
+const V=()=>mode===1?'p':mode===2?'L':'R';
+const pr=n=>n<0?'('+fm(n)+')':fm(n);
+function cases(P){
+  const {a,p,q,L,R}=P,w=R-L,v=V();
+  if(a===0)return {zero:true,rows:[],bpl:[]};
+  const mid=(L+R)/2;let lo=-Infinity,bpl,Lx,Rx,Vx,fx;
+  if(mode===1){bpl=[[L,'軸が左端','p='+fm(L)],[mid,'軸が中央','p=('+fm(L)+'+'+fm(R)+')/2='+fm(mid)],[R,'軸が右端','p='+fm(R)]];Lx={s:fm(L),n:L};Rx={s:fm(R),n:R};Vx={s:'p',n:null};fx=t=>[t,L,R]}
+  else if(mode===2){bpl=[[p-w,'軸が右端','L=p−w='+fm(p)+'−'+pr(w)+'='+fm(p-w)],[p-w/2,'軸が中央','L=p−w/2='+fm(p)+'−'+pr(w/2)+'='+fm(p-w/2)],[p,'軸が左端','L=p='+fm(p)]];Lx={s:'L',n:null};Rx={s:'L+'+fm(w),n:null};Vx={s:fm(p),n:p};fx=t=>[p,t,t+w]}
+  else{lo=L;bpl=[[p,'軸が右端','R=p='+fm(p)],[2*p-L,'軸が中央','R=2p−L=2·'+pr(p)+'−'+pr(L)+'='+fm(2*p-L)]];Lx={s:fm(L),n:L};Rx={s:'R',n:null};Vx={s:fm(p),n:p};fx=t=>[p,L,t]}
+  bpl=bpl.filter(b=>b[0]>lo).sort((x,y)=>x[0]-y[0]);
+  const bp=[...new Set(bpl.map(b=>Math.round(b[0]*1e6)/1e6))],E=[lo,...bp,Infinity];
+  const val=x=>x.n!==null?fm(a*(x.n-p)**2+q):FE(a,p,q,x.s);
+  const txt=k=>k==='V'?'x='+Vx.s+'（頂点）で '+fm(q):k==='L'?'x='+Lx.s+'（左端）で '+val(Lx):'x='+Rx.s+'（右端）で '+val(Rx);
+  const cur=mode===1?S.p:mode===2?S.L:S.R,rows=[];
+  for(let i=0;i<E.length-1;i++){
+    const s=E[i],e=E[i+1],fs=isFinite(s),fe=isFinite(e);
+    const t=fs&&fe?(s+e)/2:fs?s+1:fe?e-1:0,[pp,l,r]=fx(t);
+    const vl=pp<l?'L':pp>r?'R':'V',el=pp<(l+r)/2?'R':'L';
+    const mn=a>0?vl:el,mx=a>0?el:vl;
+    const cond=!fs&&!fe?'すべての '+v:(fs?fm(s)+' ≦ ':'')+v+(fe?' < '+fm(e):'');
+    rows.push({cond,mn:txt(mn),mx:txt(mx),on:cur>=s&&cur<e});
+  }
+  return {rows,bpl};
+}
+function tblHTML(c,hl){return '<div class="tb"><div class="th"><span>'+V()+' の範囲</span><span>最小値</span><span>最大値</span></div>'+c.rows.map(r=>'<div class="tr'+(hl&&r.on?' on':'')+'"><span>'+r.cond+'</span><span class="mn">'+r.mn+'</span><span class="mx">'+r.mx+'</span></div>').join('')+'</div>'}
+function drawTbl(){const c=cases(S),el=$('#tbl');
+  if(c.zero){el.innerHTML='<div class="note">a=0 のとき f(x)=q（定数）で、場合分けは不要です。</div>';return}
+  el.innerHTML='<div style="font-weight:700;margin-bottom:4px">場合分けの境目と結果（'+V()+' の値で分ける）</div><div class="note" style="margin-bottom:6px">'+c.bpl.map(b=>b[2]+'（'+b[1]+'）').join('<br>')+'</div>'+tblHTML(c,true)}
+function negNote(){const a=S.a;
+  if(a===0)return '<div class="warn"><b>a=0 のとき</b>は 2次関数ではなく定数関数 y=q です。a≠0 にしてください。</div>';
+  if(a<0)return '<div class="warn"><b>a&lt;0（上に凸）の注意</b><br>頂点が最大値の候補になり、a&gt;0 と役割が逆になります。<br>最大値：軸が範囲内→頂点、範囲外→軸に近い端。<br>最小値：軸が範囲の中央より左→右端、右→左端（軸から遠い端）。</div>';
+  return ''}
+function newProb(){
+  const pick=x=>x[Math.floor(Math.random()*x.length)],ri=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
+  const a=pick([1,1,2,-1,-2]),q=ri(-3,3),p=ri(-1,5);stop();
+  if(mode===1){const L=ri(-2,1);S={a,p:ri(-3,7),q,L,R:L+ri(3,5)}}
+  else if(mode===2){const w=ri(2,4);S={a,p,q,L:-3,R:-3+w}}
+  else{const L=ri(-1,2);S={a,p,q,L,R:L+0.5}}
+  PB={...S};ans=false;render()}
+function drawProb(){const b=$('#pbody'),sh=$('#showa');
+  if(!PB){b.innerHTML='<p class="note" style="margin:0">「問題を出す」を押すと、いまのモードの問題が出ます。グラフを動かして予想してから答えを見てみましょう。</p>';sh.style.display='none';return}
+  const {a,p,q,L,R}=PB,w=R-L;let t;
+  if(mode===1)t='f(x) = '+FE(a,'p',q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）について、p を実数とするとき、最大値と最小値を p の値で場合分けして求めよ。';
+  else if(mode===2)t='f(x) = '+FE(a,p,q)+'（L ≦ x ≦ L+'+fm(w)+'）について、L を実数とするとき、最大値と最小値を L の値で場合分けして求めよ。';
+  else t='f(x) = '+FE(a,p,q)+'（'+fm(L)+' ≦ x ≦ R, R > '+fm(L)+'）について、最大値と最小値を R の値で場合分けして求めよ。';
+  sh.style.display='';sh.textContent=ans?'答えを隠す':'答えを見る';
+  b.innerHTML='<p style="margin:0 0 6px;font-weight:700">'+t+'</p>'+(ans?tblHTML(cases(PB),false):'<p class="note" style="margin:0">スライダーを動かして、最大・最小がどこで起こるか確かめてみよう。</p>')}
+$('#newp').onclick=newProb;$('#showa').onclick=()=>{ans=!ans;drawProb()};
+function mm(a,p,q,L,R){const g=x=>a*(x-p)**2+q;const v=[g(L),g(R)];if(p>=L&&p<=R)v.push(g(p));return [Math.max(...v),Math.min(...v)]}
+function draw2(){
+  const c=$('#cv2'),x=c.getContext('2d'),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+  c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  const {a,p,q,L,R}=S,wd=R-L;let lo,hi,cur,fn,name,br;
+  if(mode===1){lo=-4;hi=8;cur=p;fn=t=>mm(a,t,q,L,R);name='軸 p';br=[[L,'p=左端'],[(L+R)/2,'p=中央'],[R,'p=右端']]}
+  else if(mode===2){lo=-4;hi=8;cur=L;fn=t=>mm(a,p,q,t,t+wd);name='範囲の左端 L（幅 '+fm(wd)+'）';br=[[p,'p=左端'],[p-wd/2,'p=中央'],[p-wd,'p=右端']]}
+  else{lo=L;hi=Math.max(L+1,8);cur=R;fn=t=>mm(a,p,q,L,t);name='範囲の右端 R';br=[[2*p-L,'p=中央'],[p,'p=右端']]}
+  $('#ptitle').textContent='最大値・最小値を「'+name+'」の関数として見る';
+  const N=240,P=[];let y0=1e9,y1=-1e9;
+  for(let i=0;i<=N;i++){const t=lo+(hi-lo)*i/N,r=fn(t);P.push([t,r[0],r[1]]);y0=Math.min(y0,r[1]);y1=Math.max(y1,r[0])}
+  if(y1-y0<1){y0-=.5;y1+=.5}const pad=(y1-y0)*.1;y0-=pad;y1+=pad;
+  const m={l:38,r:10,t:22,b:22},sx=t=>m.l+(t-lo)/(hi-lo)*(w-m.l-m.r),sy=v=>h-m.b-(v-y0)/(y1-y0)*(h-m.t-m.b);
+  x.font='11px system-ui';x.lineWidth=1;
+  const st=[1,2,5,10,20,50,100,200].find(s=>(y1-y0)/s<=6)||500;
+  x.textAlign='right';for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st){x.strokeStyle=v===0?css('--mut'):css('--grid');x.beginPath();x.moveTo(m.l,sy(v));x.lineTo(w-m.r,sy(v));x.stroke();x.fillStyle=css('--mut');x.fillText(fm(v),m.l-4,sy(v)+4)}
+  x.textAlign='center';for(let t=Math.ceil(lo);t<=hi;t+=hi-lo>10?2:1){x.strokeStyle=t===0?css('--mut'):css('--grid');x.beginPath();x.moveTo(sx(t),m.t);x.lineTo(sx(t),h-m.b);x.stroke();x.fillStyle=css('--mut');x.fillText(fm(t),sx(t),h-6)}
+  x.setLineDash([3,4]);x.strokeStyle=css('--mut');
+  br.filter(b=>b[0]>=lo&&b[0]<=hi).sort((u,v)=>u[0]-v[0]).forEach((b,i)=>{x.beginPath();x.moveTo(sx(b[0]),m.t);x.lineTo(sx(b[0]),h-m.b);x.stroke();x.fillStyle=css('--fg');x.fillText(b[1],Math.min(w-28,Math.max(28,sx(b[0]))),11+(i%2)*10)});
+  x.setLineDash([]);
+  [[2,'--min'],[1,'--max']].forEach(([k,col])=>{x.strokeStyle=css(col);x.lineWidth=2.5;x.beginPath();P.forEach((r,i)=>{i?x.lineTo(sx(r[0]),sy(r[k])):x.moveTo(sx(r[0]),sy(r[k]))});x.stroke()});
+  const cc=Math.min(hi,Math.max(lo,cur)),r=fn(cc);
+  x.strokeStyle=css('--acc');x.lineWidth=1.5;x.beginPath();x.moveTo(sx(cc),m.t);x.lineTo(sx(cc),h-m.b);x.stroke();
+  [[r[0],'--max'],[r[1],'--min']].forEach(([v,col])=>{x.fillStyle=css(col);x.beginPath();x.arc(sx(cc),sy(v),5,0,7);x.fill();x.strokeStyle=css('--card');x.lineWidth=2;x.stroke()});
+}
+function render(){
+  const {a,p,q,L,R}=S;
+  $('#eq').textContent=`y = ${a===1?'':a===-1?'−':fm(a)}(x ${p>=0?'−':'+'} ${fm(Math.abs(p))})² ${q>=0?'+':'−'} ${fm(Math.abs(q))}　（${fm(L)} ≦ x ≦ ${fm(R)}）`;
+  document.querySelectorAll('#ctl .row').forEach(r=>{const k=r.dataset.k;r.querySelector('input').value=S[k];r.querySelector('output').textContent=fm(S[k]);r.classList.toggle('act',k===ACT[mode]||(mode===2&&k==='R'))});
+  const I=info();
+  $('#res').innerHTML=negNote()+`<p><span class="mx">最大値 ${fm(I.mx)}</span>（x = ${I.xmax.map(fm).join(', ')}）<br><span class="note">${I.cmax}</span></p><p><span class="mn">最小値 ${fm(I.mn)}</span>（x = ${I.xmin.map(fm).join(', ')}）<br><span class="note">${I.cmin}</span></p>`;
+  draw();draw2();drawTbl();drawProb();
+}
+document.querySelectorAll('#ctl input').forEach(inp=>inp.addEventListener('input',e=>{
+  const k=e.target.closest('.row').dataset.k,v=+e.target.value;
+  if(mode===2&&(k==='L'||k==='R')){const d=v-S[k];S.L+=d;S.R+=d}
+  else{S[k]=v;if(k==='L'&&S.R<S.L)S.R=S.L;if(k==='R'&&S.L>S.R)S.L=S.R}
+  stop();render();
+}));
+function setMode(m){stop();PB=null;ans=false;mode=m;S={...PRE[m]};document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
+  document.querySelector('[data-k="R"] label').textContent=m===2?'範囲の右端':'範囲の右端';
+  W=S.R-S.L;render()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
+function stop(){playing=false;cancelAnimationFrame(raf);$('#play').textContent='▶ 自動で動かす'}
+function tick(ts){
+  if(!playing)return;
+  t=(t+0.004)%2;const u=t<1?t:2-t; // 0..1..0
+  if(mode===1)S.p=-3+u*10;
+  else if(mode===2){const l=-4+u*9;S.R+=l-S.L;S.L=l}
+  else S.R=S.L+0.2+u*7.8;
+  render();raf=requestAnimationFrame(tick);
+}
+$('#play').onclick=()=>{if(playing){stop();return}playing=true;t=0;$('#play').textContent='❚❚ 停止';raf=requestAnimationFrame(tick)};
+$('#reset').onclick=()=>setMode(mode);
+window.addEventListener('resize',()=>{draw();draw2()});
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ri=(x,y)=>x+Math.floor(Math.random()*(y-x+1)),pick=x=>x[Math.floor(Math.random()*x.length)];
+const U=[{k:'v',t:'頂点・軸（平方完成）',d:'y=ax²+bx+c の頂点'},{k:'f',t:'定義域つきの最大・最小',d:'軸も範囲も固定'},{k:'m1',t:'軸が動く',d:'p による場合分け'},{k:'m2',t:'範囲が動く',d:'t による場合分け'},{k:'m3',t:'範囲が広がる',d:'R による場合分け'},{k:'t',t:'正誤・組み合わせ',d:'共通テスト型'}];
+let Q=[],qi=0,sc=0,unitK='',fromQ=false,rs=false;
+function go(s){['home','drill','graph'].forEach(i=>{$('#'+i).hidden=i!==s});if(s==='home'){fromQ=false;drawHome()}if(s==='graph')render();scrollTo(0,0)}
+$('#gback').onclick=()=>go(fromQ?'drill':'home');
+$('#hreset').onclick=()=>{const b=$('#hreset');if(!rs){rs=true;b.textContent='もう一度押すと記録を消します';setTimeout(()=>{rs=false;b.textContent='記録をリセット'},3000)}else{rs=false;LS.set('mx_rec',{});LS.set('mx_wrong',[]);b.textContent='記録をリセット';drawHome()}};
+function drawHome(){const rec=LS.get('mx_rec',{}),wr=LS.get('mx_wrong',[]);let C=0,N=0;
+  U.forEach(u=>{const r=rec[u.k]||{c:0,n:0};C+=r.c;N+=r.n});
+  $('#hsum').innerHTML=N?'これまでの正答率 <b>'+Math.round(C/N*100)+'%</b>（'+C+'/'+N+'問）':'まだ記録がありません。単元を選んで 10問に挑戦しましょう。';
+  $('#hmenu').innerHTML=U.map(u=>{const r=rec[u.k]||{c:0,n:0},p=r.n?Math.round(r.c/r.n*100):0;return '<button class="uc" onclick="start(\''+u.k+'\')"><b>'+u.t+'</b><span class="note">'+u.d+'</span><span class="bar"><i style="width:'+p+'%"></i></span><span class="note">'+(r.n?p+'%（'+r.c+'/'+r.n+'問）':'未挑戦')+'</span></button>'}).join('');
+  $('#hrev').innerHTML='<b>間違えた問題を復習（'+wr.length+'問）</b><span class="note">正解すると復習リストから消えます</span>';$('#hrev').disabled=!wr.length}
+const mc=(c,w)=>{const o=shuffle([c,...w]);return{o,a:o.indexOf(c)}};
+function numOpts(an,c){const s=[...new Set(c.filter(v=>v!==an))];let k=1;while(s.length<3&&k<60){const v=an+(k%2?1:-1)*ri(1,3);if(v!==an&&!s.includes(v))s.push(v);k++}return mc(fm(an),shuffle(s).slice(0,3).map(fm))}
+function expl(a,p,q,L,R,t){const f=x=>a*(x-p)**2+q,[mx,mn]=mm(a,p,q,L,R),inr=p>=L&&p<=R;
+  return '軸は x='+fm(p)+'、定義域は '+fm(L)+' ≦ x ≦ '+fm(R)+'。f('+fm(L)+')='+fm(f(L))+'、f('+fm(R)+')='+fm(f(R))+(inr?'、頂点 f('+fm(p)+')='+fm(q):'')+'。よって'+t+'値は '+fm(t==='最大'?mx:mn)+'。'}
+function gV(){const nz=[-4,-3,-2,-1,1,2,3,4],a=pick([1,2,-1,-2]),p=pick(nz),q=pick(nz),b=-2*a*p,c=a*p*p+q;
+  const poly=(a===1?'':a===-1?'−':fm(a))+'x²'+(b?(b>0?'＋':'−')+(Math.abs(b)===1?'':Math.abs(b))+'x':'')+(c?(c>0?'＋':'−')+Math.abs(c):'');
+  const P=(x,y)=>'('+fm(x)+', '+fm(y)+')',cor=P(p,q),ws=[...new Set([P(-p,q),P(p,-q),P(p,c),P(-p,-q),P(p+1,q)].filter(x=>x!==cor))].slice(0,3);
+  return{u:'v',h:'y = '+poly+' の頂点の座標を求めよ。',...mc(cor,ws),e:'平方完成すると y = '+FE(a,p,q)+'。頂点は '+cor+'、軸は x='+fm(p)+'。'}}
+function gF(){let a,p,q,L,R;do{a=pick([1,2,-1,-2]);p=ri(-3,5);q=ri(-4,4);L=ri(-3,1);R=L+ri(3,5)}while(p===(L+R)/2);
+  const f=x=>a*(x-p)**2+q,[mx,mn]=mm(a,p,q,L,R),t=pick(['最大','最小']),an=t==='最大'?mx:mn;
+  return{u:'f',h:'f(x) = '+FE(a,p,q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）の'+t+'値を求めよ。',...numOpts(an,[f(L),f(R),q,t==='最大'?mn:mx]),e:expl(a,p,q,L,R,t),g:{m:1,S:{a,p,q,L,R}}}}
+function gP(m,form){
+  const n=+m[1],a=pick([1,2,-1,-2]),q=ri(-3,3);let p,L,R,w;
+  if(n===1){L=ri(-2,1);R=L+ri(3,5);p=0}else if(n===2){w=pick([2,3,4]);p=ri(-1,5);L=0;R=w}else{L=ri(-1,2);p=L+ri(1,4);R=L+1}
+  const mid=(L+R)/2;
+  if(form==='num'){let k,S2,fn;
+    if(n===1){do{k=ri(L-3,R+3)}while(k===mid);S2={a,p:k,q,L,R};fn='f(x) = '+FE(a,'p',q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）について、p = '+fm(k)}
+    else if(n===2){do{k=ri(p-w-3,p+2)}while(k===p-w/2);S2={a,p,q,L:k,R:k+w};fn='f(x) = '+FE(a,p,q)+'（t ≦ x ≦ t+'+w+'）について、t = '+fm(k)}
+    else{do{k=ri(L+1,p+4)}while(k===2*p-L);S2={a,p,q,L,R:k};fn='f(x) = '+FE(a,p,q)+'（'+fm(L)+' ≦ x ≦ R）について、R = '+fm(k)}
+    const t=pick(['最大','最小']),[mx,mi]=mm(a,S2.p,q,S2.L,S2.R),an=t==='最大'?mx:mi,f=x=>a*(x-S2.p)**2+q;
+    return{u:m,h:fn+' のときの'+t+'値を求めよ。',...numOpts(an,[f(S2.L),f(S2.R),q,t==='最大'?mi:mx]),e:expl(a,S2.p,q,S2.L,S2.R,t),g:{m:n,S:S2}}}
+  const vt=Math.random()<.5,ma=a>0,E=vt?(ma?'最小':'最大'):(ma?'最大':'最小');let v,rng,cor,ws,gS,ctr;
+  if(n===1){v='p';rng='（'+fm(L)+' ≦ x ≦ '+fm(R)+'）';ctr='中央は x='+fm(mid);
+    if(vt){cor=fm(L)+' ≦ p ≦ '+fm(R);ws=['p ≦ '+fm(L),'p ≧ '+fm(R),fm(L)+' ≦ p ≦ '+fm(mid)];gS={a,p:L+1,q,L,R}}
+    else{cor='p < '+fm(mid);ws=['p > '+fm(mid),'p < '+fm(L),'p > '+fm(R)];gS={a,p:L,q,L,R}}}
+  else if(n===2){v='t';rng='（t ≦ x ≦ t+'+w+'）';ctr='中央は x=t+'+fm(w/2);
+    if(vt){cor=fm(p-w)+' ≦ t ≦ '+fm(p);ws=['t ≦ '+fm(p-w),'t ≧ '+fm(p),fm(p-w)+' ≦ t ≦ '+fm(p-w/2)];gS={a,p,q,L:p-1,R:p-1+w}}
+    else{cor='t > '+fm(p-w/2);ws=['t < '+fm(p-w/2),'t > '+fm(p),'t < '+fm(p-w)];gS={a,p,q,L:p,R:p+w}}}
+  else{v='R';rng='（'+fm(L)+' ≦ x ≦ R）';ctr='中央は x=('+fm(L)+'+R)/2';
+    if(vt){cor='R ≧ '+fm(p);ws=['R ≦ '+fm(p),'R > '+fm(2*p-L),'R < '+fm(2*p-L)];gS={a,p,q,L,R:p+1}}
+    else{cor='R > '+fm(2*p-L);ws=['R < '+fm(2*p-L),'R > '+fm(p),'R < '+fm(p)];gS={a,p,q,L,R:2*p-L+1}}}
+  ws=[...new Set(ws.filter(x=>x!==cor))].slice(0,3);
+  return{u:m,h:'f(x) = '+FE(a,n===1?'p':p,q)+rng+'について、'+E+'値を'+(vt?'頂点':'右端だけ')+'でとるのは、'+v+' がどの範囲のときか。',...mc(cor,ws),
+    e:vt?'軸 x=p が定義域の内側（端を含む）にあるとき、'+E+'値は頂点でとる。'+v+' で表すと '+cor+'。':E+'値は軸から遠い端でとる。右端だけでとるのは、軸が定義域の中央より左にあるとき（'+ctr+'）。'+v+' で表すと '+cor+'。',g:{m:n,S:gS}}}
+function gT(){let a,p,q,L,R;do{a=pick([1,2,-1,-2]);p=ri(-3,5);q=ri(-3,3);L=ri(-3,1);R=L+ri(3,5)}while(p===(L+R)/2);
+  const f=x=>a*(x-p)**2+q,[mx,mn]=mm(a,p,q,L,R),cd=[[L,f(L)],[R,f(R)]];if(p>=L&&p<=R)cd.push([p,q]);
+  const xAt=v=>cd.find(c=>c[1]===v)[0],tf=[Math.random()<.5,Math.random()<.5,Math.random()<.5];
+  const wx=pick([L,R,p].filter(x=>x!==xAt(mn))),wvs=[f(L),f(R),q].filter(v=>v!==mx),wv=wvs.length?pick(wvs):mx+1;
+  const st=[tf[0]?'軸は直線 x = '+fm(p)+' である。':'軸は直線 x = '+fm(p===0?1:-p)+' である。',tf[1]?'最大値は '+fm(mx)+' である。':'最大値は '+fm(wv)+' である。',tf[2]?'最小値は x = '+fm(xAt(mn))+' でとる。':'最小値は x = '+fm(wx)+' でとる。'];
+  const nm=['ア','イ','ウ'],lab=k=>k===7?'ア・イ・ウ すべて':k===0?'すべて誤り':nm.filter((_,i)=>k>>i&1).join('・')+(k===1||k===2||k===4?' のみ':'');
+  const cm=tf[0]*1+tf[1]*2+tf[2]*4,others=shuffle([0,1,2,3,4,5,6,7].filter(k=>k!==cm)).slice(0,3);
+  return{u:'t',h:'f(x) = '+FE(a,p,q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）について、次のア〜ウのうち正しい記述の組み合わせを選べ。<br>ア　'+st[0]+'<br>イ　'+st[1]+'<br>ウ　'+st[2],...mc(lab(cm),others.map(lab)),
+    e:'ア：'+(tf[0]?'○':'×')+'（軸は x='+fm(p)+'）　イ：'+(tf[1]?'○':'×')+'（最大値は '+fm(mx)+'）　ウ：'+(tf[2]?'○':'×')+'（最小値 '+fm(mn)+' は x='+fm(xAt(mn))+'）。',g:{m:1,S:{a,p,q,L,R}}}}
+function gen(k){return k==='v'?gV():k==='f'?gF():k==='t'?gT():gP(k,Math.random()<.5?'num':'cond')}
+function start(k,rev){unitK=k;Q=[];
+  if(rev)Q=shuffle(LS.get('mx_wrong',[])).slice(0,10);
+  else for(let i=0;i<10;i++){let q,c=0;do{q=gen(k)}while(Q.some(x=>x.h===q.h)&&c++<30);Q.push(q)}
+  qi=0;sc=0;go('drill');showQ()}
+function showQ(){const q=Q[qi],u=U.find(x=>x.k===q.u)||{t:''};
+  $('#dq').innerHTML='<div class="note">'+(qi+1)+' / '+Q.length+'　'+u.t+'</div><p class="qt">'+q.h+'</p>'+q.o.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'<div id="fb"></div>';
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickAns(+b.dataset.i))}
+function pickAns(i){const q=Q[qi],ok=i===q.a;
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const j=+b.dataset.i;if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
+  const r=LS.get('mx_rec',{}),x=r[q.u]||{c:0,n:0};x.n++;if(ok)x.c++;r[q.u]=x;LS.set('mx_rec',r);
+  const id=z=>z.h+z.o.join('|');let w=LS.get('mx_wrong',[]).filter(z=>id(z)!==id(q));if(!ok)w.push(q);LS.set('mx_wrong',w.slice(-40));if(ok)sc++;
+  $('#fb').innerHTML='<div class="fb '+(ok?'ok':'ng')+'"><b>'+(ok?'正解！':'不正解')+'</b><p>'+q.e+'</p>'+(q.g?'<button onclick="seeGraph()">グラフで確かめる</button>':'')+'<button class="p" onclick="nextQ()">'+(qi+1<Q.length?'次の問題へ':'結果を見る')+'</button></div>'}
+function seeGraph(){const g=Q[qi].g;fromQ=true;go('graph');setMode(g.m);S={...g.S};render()}
+function nextQ(){qi++;if(qi<Q.length)return showQ();
+  const p=Math.round(sc/Q.length*100);
+  $('#dq').innerHTML='<h2 style="margin:4px 0">'+sc+' / '+Q.length+' 問正解</h2><p>'+(p>=80?'よくできました！':p>=50?'あと一歩。間違えた問題は「復習」に入っています。':'解説を読んで、もう一度挑戦しよう。')+'</p><div class="btns">'+(unitK==='review'?'':'<button class="p" onclick="start(\''+unitK+'\')">もう一度（別の問題）</button>')+'<button onclick="go(\'home\')">メニューへ</button></div>'}
+setMode(1);go('home');
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#off').textContent='✓ オフラインでも使えます（保存済み）'}).catch(()=>{})});
+else if(location.protocol==='file:')$('#off').textContent='ネット接続なしで動作中';
+</script>
+</body>
+</html>
