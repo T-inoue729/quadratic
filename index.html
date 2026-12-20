@@ -64,7 +64,7 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
 <div class="card"><div id="hsum"></div></div>
 <div class="menu" id="hmenu"></div>
 <div class="menu" style="margin-top:8px"><button class="uc wide" id="hrev" onclick="start('review',1)"></button><button class="uc wide" onclick="go('graph')"><b>グラフで確かめる</b><span class="note">軸・範囲を動かして、最大・最小と場合分けを見る</span></button></div>
-<p style="text-align:center"><button class="back" id="hreset">記録をリセット</button></p>
+<p style="text-align:center"><button class="back" id="hreset">記録をリセット</button> <button class="back" id="hfx"></button></p>
 </main>
 <main id="graph" hidden>
 <button class="back" id="gback">← 戻る</button>
@@ -80,7 +80,7 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
   <div class="res" id="res" style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)"></div>
   <div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大　<span class="sw" style="background:var(--min)"></span>最小　破線：軸　帯：定義域<br>赤・緑の点や、範囲の両端の青い丸（↔）をドラッグすると範囲が動きます。タップすると範囲が1ずつ広がります。</div>
 </div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg)"></div><button class="tgl" id="t2" aria-pressed="true"><span class="tx">オン</span><span class="sw2"></span></button></div><div id="g2b"><canvas id="cv2" style="aspect-ratio:16/9;margin-top:4px"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg)"></div><button class="tgl" id="t2" aria-pressed="false"><span class="tx">オフ</span><span class="sw2"></span></button></div><div id="g2b"><canvas id="cv2" style="aspect-ratio:16/9;margin-top:4px"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div></div>
 <div class="card" id="ctl">
   <div class="btns" style="margin:0 0 10px"><button class="p" id="play">▶ 自動で動かす</button><button id="reset">リセット</button></div>
   <div class="row" data-k="a"><label>a（開き）</label><input type="range" min="-2" max="2" step="0.5"><output></output></div>
@@ -94,6 +94,50 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
 <p class="note" id="off" style="text-align:center"></p>
 </main>
 <main id="drill" hidden><button class="back" onclick="go('home')">← メニュー</button><div class="card" id="dq"></div></main>
+<script>/* 正解・まちがいの演出 */
+/* 正解の演出（クラッカー・紙ふぶき・くす玉）。設定でオフにできる。 */
+const FX=(()=>{
+ const COL=['#ff4d6d','#ffd23f','#3bceac','#4d9de0','#a06cd5','#ff9f1c','#ffffff'];
+ let cv,cx,ps=[],raf=0,W=0,H=0;
+ const on=()=>{try{const v=localStorage.getItem('math-drill-fx');if(v)return JSON.parse(v)!=='off'}catch(e){}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
+ function init(){if(cv)return;cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999';document.body.appendChild(cv);cx=cv.getContext('2d');rs();addEventListener('resize',rs)}
+ function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+ const R=(a,b)=>a+Math.random()*(b-a);
+ function add(x,y,ang,sp,n,kind){for(let i=0;i<n;i++){const a=ang+R(-.45,.45),s=R(.45,1)*sp;ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,w:R(6,12),h:R(10,20),r:R(0,6.3),vr:R(-.3,.3),c:COL[(Math.random()*COL.length)|0],life:R(70,120),t:0,k:kind||0})}}
+ function loop(){cx.clearRect(0,0,W,H);ps=ps.filter(p=>p.t<p.life&&p.y<H+40);for(const p of ps){p.t++;p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.globalAlpha=Math.min(1,(p.life-p.t)/25);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;if(p.k===2){cx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}else if(p.k===1){cx.beginPath();cx.arc(0,0,p.w/2,0,6.3);cx.fill()}else cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)+.3));cx.restore()}
+  raf=ps.length?requestAnimationFrame(loop):0}
+ function run(){if(!raf)raf=requestAnimationFrame(loop)}
+ function banner(txt,big){document.querySelectorAll('.fxb').forEach(e=>e.remove());const d=document.createElement('div');d.className='fxb';d.textContent=txt;d.style.cssText='position:fixed;left:50%;top:'+(big?'38%':'30%')+';transform:translate(-50%,-50%) scale(.2);font:900 '+(big?'38':'30')+'px/1.25 sans-serif;color:#fff;background:linear-gradient(135deg,#ff4d6d,#ff9f1c);padding:.25em .7em;border-radius:.6em;border:4px solid #fff;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:10000;pointer-events:none;width:max-content;max-width:92vw;text-align:center;box-sizing:border-box;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .4s';document.body.appendChild(d);requestAnimationFrame(()=>{d.style.transform='translate(-50%,-50%) scale(1) rotate(-3deg)'});setTimeout(()=>{d.style.opacity='0'},big?1700:1100);setTimeout(()=>d.remove(),big?2200:1600)}
+ /* 毎回の正解：左右下からクラッカー＋紙ふぶき */
+ function pop(txt,lv){if(!on())return;init();lv=lv||1;const m=[0,.6,1,1.5,2.2][lv]||1;add(0,H*.9,-1.0,20+lv*3,Math.round(26*m));add(W,H*.9,-Math.PI+1.0,20+lv*3,Math.round(26*m));if(lv>=2)add(W/2,H*.35,-Math.PI/2,13,Math.round(20*m),1);if(lv>=3){add(0,H*.5,-.5,18,30);add(W,H*.5,-Math.PI+.5,18,30)}if(lv>=4){add(W/2,H*.1,Math.PI/2,14,80)}banner(txt||'🎉 正解！',lv>=3);run()}
+ /* まちがい：しょんぼり＋はげまし（派手にしない） */
+ function oops(txt,lost){if(!on())return;init();document.querySelectorAll('.fxb').forEach(e=>e.remove());const d=document.createElement('div');d.className='fxb';d.textContent=txt;d.style.cssText='position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font:800 26px/1.3 sans-serif;color:#fff;background:#4d6a8f;padding:.3em .8em;border-radius:.6em;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:10000;pointer-events:none;width:max-content;max-width:90vw;text-align:center;box-sizing:border-box;transition:opacity .4s';document.body.appendChild(d);
+  d.animate([{transform:'translate(-50%,-50%) translateX(0)'},{transform:'translate(-50%,-50%) translateX(-12px)'},{transform:'translate(-50%,-50%) translateX(12px)'},{transform:'translate(-50%,-50%) translateX(-8px)'},{transform:'translate(-50%,-50%) translateX(8px)'},{transform:'translate(-50%,-50%) translateX(0)'}],{duration:450});
+  /* 雨つぶ（青い小さなしずく）を上から */
+  for(let i=0;i<(lost?34:20);i++)ps.push({x:R(0,W),y:R(-80,0),vx:0,vy:R(2,5),w:4,h:12,r:0,vr:0,c:'#7aa7d9',life:90,t:0,k:2});
+  setTimeout(()=>{d.style.opacity='0'},1300);setTimeout(()=>d.remove(),1800);run()}
+ /* 連続正解・全問正解：くす玉が割れる */
+ function big(txt){if(!on())return;init();const k=document.createElement('div');k.textContent='🎊';k.style.cssText='position:fixed;left:50%;top:-60px;transform:translateX(-50%);font-size:84px;z-index:10000;pointer-events:none;transition:top .5s cubic-bezier(.3,1.3,.5,1),opacity .3s';document.body.appendChild(k);
+  requestAnimationFrame(()=>{k.style.top='12%'});
+  setTimeout(()=>{add(W/2,H*.16,Math.PI/2,13,90);add(W/2,H*.16,Math.PI/2-.9,15,50);add(W/2,H*.16,Math.PI/2+.9,15,50);add(0,H*.9,-1.0,28,60);add(W,H*.9,-Math.PI+1.0,28,60);add(W/2,H*.5,-Math.PI/2,16,40,1);banner(txt||'🎊 くす玉 かっこいい！',true);k.style.opacity='0';run()},650);
+  setTimeout(()=>{add(0,H*.85,-1.1,26,40);add(W,H*.85,-Math.PI+1.1,26,40);run()},1300);setTimeout(()=>k.remove(),1500)}
+ let STK=0;
+ function cheer(ok,seed){
+  if(ok){STK++;
+   if(STK%10===0)big('🏆 '+STK+'連続正解！！ 天才！');
+   else if(STK%5===0)big('🎊 '+STK+'連続正解！');
+   else if(STK>=7)pop('🔥 '+STK+'連続！止まらない！',4);
+   else if(STK>=5)pop('🌟 '+STK+'連続！すごい！',3);
+   else if(STK>=3)pop('✨ '+STK+'連続！いいね！',2);
+   else pop(['🎉 正解！','🎯 ばっちり！'][STK%2],1)
+  }else{const lost=STK>=3;
+   oops(lost?'😢 '+STK+'連続でストップ… 次はいける！':['😣 残念…','💪 次はいける！','🔥 もっと頑張れ！','🌱 ここから伸びる！'][(Math.random()*4)|0],lost);STK=0}
+ }
+ function toggle(){try{localStorage.setItem('math-drill-fx',JSON.stringify(on()?'off':'on'))}catch(e){}}
+ return {pop,big,oops,on,cheer,toggle};
+})();
+
+</script>
 <script>
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');
@@ -263,6 +307,8 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const ri=(x,y)=>x+Math.floor(Math.random()*(y-x+1)),pick=x=>x[Math.floor(Math.random()*x.length)];
 const U=[{k:'v',t:'頂点・軸（平方完成）',d:'y=ax²+bx+c の頂点'},{k:'f',t:'定義域つきの最大・最小',d:'軸も範囲も固定'},{k:'m1',t:'軸が動く',d:'p による場合分け'},{k:'m2',t:'範囲が動く',d:'t による場合分け'},{k:'m3',t:'範囲が広がる',d:'R による場合分け'},{k:'t',t:'正誤・組み合わせ',d:'共通テスト型'}];
 let Q=[],qi=0,sc=0,unitK='',fromQ=false,rs=false;
+const fxLabel=()=>{$('#hfx').textContent='演出：'+(FX.on()?'オン':'オフ')};
+$('#hfx').onclick=()=>{FX.toggle();fxLabel();if(FX.on())FX.pop('🎉 演出オン！')};fxLabel();
 function go(s){['home','drill','graph'].forEach(i=>{$('#'+i).hidden=i!==s});if(s==='home'){fromQ=false;drawHome()}if(s==='graph')render();scrollTo(0,0)}
 $('#gback').onclick=()=>go(fromQ?'drill':'home');
 $('#hreset').onclick=()=>{const b=$('#hreset');if(!rs){rs=true;b.textContent='もう一度押すと記録を消します';setTimeout(()=>{rs=false;b.textContent='記録をリセット'},3000)}else{rs=false;LS.set('mx_rec',{});LS.set('mx_wrong',[]);b.textContent='記録をリセット';drawHome()}};
@@ -323,14 +369,14 @@ function showQ(){const q=Q[qi],u=U.find(x=>x.k===q.u)||{t:''};
   $('#dq').innerHTML='<div class="note">'+(qi+1)+' / '+Q.length+'　'+u.t+'</div><p class="qt">'+q.h+'</p>'+'<button class="rvb" id="rv">タップして答えの候補を表示</button><div id="ops" hidden>'+q.o.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div><div id="fb"></div>';
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickAns(+b.dataset.i));
   $('#rv').onclick=()=>{$('#rv').hidden=true;$('#ops').hidden=false}}
-function pickAns(i){const q=Q[qi],ok=i===q.a;
+function pickAns(i){const q=Q[qi],ok=i===q.a;FX.cheer(ok);
   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const j=+b.dataset.i;if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
   const r=LS.get('mx_rec',{}),x=r[q.u]||{c:0,n:0};x.n++;if(ok)x.c++;r[q.u]=x;LS.set('mx_rec',r);
   const id=z=>z.h+z.o.join('|');let w=LS.get('mx_wrong',[]).filter(z=>id(z)!==id(q));if(!ok)w.push(q);LS.set('mx_wrong',w.slice(-40));if(ok)sc++;
   $('#fb').innerHTML='<div class="fb '+(ok?'ok':'ng')+'"><b>'+(ok?'正解！':'不正解')+'</b><p>'+q.e+'</p>'+(q.g?'<button onclick="seeGraph()">グラフで確かめる</button>':'')+'<button class="p" onclick="nextQ()">'+(qi+1<Q.length?'次の問題へ':'結果を見る')+'</button></div>'}
 function seeGraph(){const g=Q[qi].g;fromQ=true;go('graph');setMode(g.m);S={...g.S};render()}
 function nextQ(){qi++;if(qi<Q.length)return showQ();
-  const p=Math.round(sc/Q.length*100);
+  const p=Math.round(sc/Q.length*100);if(sc===Q.length&&Q.length>=5)setTimeout(()=>FX.big('🎊 全問正解！おめでとう！'),250);
   $('#dq').innerHTML='<h2 style="margin:4px 0">'+sc+' / '+Q.length+' 問正解</h2><p>'+(p>=80?'よくできました！':p>=50?'あと一歩。間違えた問題は「復習」に入っています。':'解説を読んで、もう一度挑戦しよう。')+'</p><div class="btns">'+(unitK==='review'?'':'<button class="p" onclick="start(\''+unitK+'\')">もう一度（別の問題）</button>')+'<button onclick="go(\'home\')">メニューへ</button></div>'}
 let HIT=[],GV={X0:-5,X1:9,w:1,h:1},DR=null;
 (function(){
@@ -350,8 +396,8 @@ let HIT=[],GV={X0:-5,X1:9,w:1,h:1},DR=null;
   cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',()=>{DR=null});
 })();
 
-let G2=LS.get('mx_g2','on');
-function setG2(v){G2=v;LS.set('mx_g2',v);$('#g2b').hidden=v==='off';$('#t2').classList.toggle('on',v==='on');$('#t2').setAttribute('aria-pressed',v==='on');$('#t2 .tx').textContent=v==='on'?'オン':'オフ';if(v==='on')draw2()}
+let G2=LS.get('mx_g2b','off');
+function setG2(v){G2=v;LS.set('mx_g2b',v);$('#g2b').hidden=v==='off';$('#t2').classList.toggle('on',v==='on');$('#t2').setAttribute('aria-pressed',v==='on');$('#t2 .tx').textContent=v==='on'?'オン':'オフ';if(v==='on')draw2()}
 $('#t2').onclick=()=>setG2(G2==='on'?'off':'on');setG2(G2);
 setMode(1);go('home');
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#off').textContent='✓ オフラインでも使えます（保存済み）'}).catch(()=>{})});
