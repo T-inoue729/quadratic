@@ -75,15 +75,15 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
   <div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大　<span class="sw" style="background:var(--min)"></span>最小　破線：軸　帯：定義域<br>赤・緑の点や、範囲の両端の青い丸（↔）をドラッグすると範囲が動きます。タップすると範囲が1ずつ広がります。</div>
 </div>
 <div class="card"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg);margin-bottom:4px"></div><canvas id="cv2" style="aspect-ratio:16/9"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div>
-<div class="card" id="tbl"></div>
 <div class="card" id="ctl">
+  <div class="btns" style="margin:0 0 10px"><button class="p" id="play">▶ 自動で動かす</button><button id="reset">リセット</button></div>
   <div class="row" data-k="a"><label>a（開き）</label><input type="range" min="-2" max="2" step="0.5"><output></output></div>
   <div class="row" data-k="p"><label>軸 p</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
   <div class="row" data-k="q"><label>頂点 q</label><input type="range" min="-5" max="5" step="0.5"><output></output></div>
   <div class="row" data-k="L"><label>範囲の左端</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
   <div class="row" data-k="R"><label>範囲の右端</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
-  <div class="btns"><button class="p" id="play">▶ 自動で動かす</button><button id="reset">リセット</button></div>
 </div>
+<div class="card" id="tbl"></div>
 <div class="card res" id="res"></div>
 <div class="card"><div class="btns" style="margin:0 0 8px"><button class="p" id="newp">問題を出す</button><button id="showa" style="display:none">答えを見る</button></div><div id="pbody"></div></div>
 <p class="note" id="off" style="text-align:center"></p>
