@@ -51,6 +51,11 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
 .qt{font-size:1.05rem;font-weight:700;line-height:1.7;margin:6px 0 10px}
 .fb{margin-top:10px;padding:10px;border-radius:10px;border:1.5px solid var(--line);font-size:.9rem}.fb.ok{border-color:var(--min)}.fb.ng{border-color:var(--max)}
 .fb button{margin:4px 6px 0 0;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}.fb button.p{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+.tgl{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--mut);font-size:.8rem;cursor:pointer;padding:2px}
+.sw2{width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;display:inline-block;transition:.15s}
+.sw2::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tgl.on .sw2{background:var(--acc)}.tgl.on .sw2::after{left:21px}
+.rvb{display:block;width:100%;padding:14px;margin:8px 0;border-radius:10px;border:2px dashed var(--acc);background:transparent;color:var(--acc);font-size:1rem;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -72,9 +77,10 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
 <div class="card">
   <div class="eq" id="eq"></div>
   <canvas id="cv" style="touch-action:pan-y"></canvas>
+  <div class="res" id="res" style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)"></div>
   <div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大　<span class="sw" style="background:var(--min)"></span>最小　破線：軸　帯：定義域<br>赤・緑の点や、範囲の両端の青い丸（↔）をドラッグすると範囲が動きます。タップすると範囲が1ずつ広がります。</div>
 </div>
-<div class="card"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg);margin-bottom:4px"></div><canvas id="cv2" style="aspect-ratio:16/9"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg)"></div><button class="tgl" id="t2" aria-pressed="true"><span class="tx">オン</span><span class="sw2"></span></button></div><div id="g2b"><canvas id="cv2" style="aspect-ratio:16/9;margin-top:4px"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div></div>
 <div class="card" id="ctl">
   <div class="btns" style="margin:0 0 10px"><button class="p" id="play">▶ 自動で動かす</button><button id="reset">リセット</button></div>
   <div class="row" data-k="a"><label>a（開き）</label><input type="range" min="-2" max="2" step="0.5"><output></output></div>
@@ -84,7 +90,6 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
   <div class="row" data-k="R"><label>範囲の右端</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
 </div>
 <div class="card" id="tbl"></div>
-<div class="card res" id="res"></div>
 <div class="card"><div class="btns" style="margin:0 0 8px"><button class="p" id="newp">問題を出す</button><button id="showa" style="display:none">答えを見る</button></div><div id="pbody"></div></div>
 <p class="note" id="off" style="text-align:center"></p>
 </main>
@@ -206,6 +211,7 @@ function draw2(){
   else if(mode===2){lo=-4;hi=8;cur=L;fn=t=>mm(a,p,q,t,t+wd);name='範囲の左端 L（幅 '+fm(wd)+'）';br=[[p,'p=左端'],[p-wd/2,'p=中央'],[p-wd,'p=右端']]}
   else{lo=L;hi=Math.max(L+1,8);cur=R;fn=t=>mm(a,p,q,L,t);name='範囲の右端 R';br=[[2*p-L,'p=中央'],[p,'p=右端']]}
   $('#ptitle').textContent='最大値・最小値を「'+name+'」の関数として見る';
+  if(G2==='off')return;
   const N=240,P=[];let y0=1e9,y1=-1e9;
   for(let i=0;i<=N;i++){const t=lo+(hi-lo)*i/N,r=fn(t);P.push([t,r[0],r[1]]);y0=Math.min(y0,r[1]);y1=Math.max(y1,r[0])}
   if(y1-y0<1){y0-=.5;y1+=.5}const pad=(y1-y0)*.1;y0-=pad;y1+=pad;
@@ -314,8 +320,9 @@ function start(k,rev){unitK=k;Q=[];
   else for(let i=0;i<10;i++){let q,c=0;do{q=gen(k)}while(Q.some(x=>x.h===q.h)&&c++<30);Q.push(q)}
   qi=0;sc=0;go('drill');showQ()}
 function showQ(){const q=Q[qi],u=U.find(x=>x.k===q.u)||{t:''};
-  $('#dq').innerHTML='<div class="note">'+(qi+1)+' / '+Q.length+'　'+u.t+'</div><p class="qt">'+q.h+'</p>'+q.o.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'<div id="fb"></div>';
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickAns(+b.dataset.i))}
+  $('#dq').innerHTML='<div class="note">'+(qi+1)+' / '+Q.length+'　'+u.t+'</div><p class="qt">'+q.h+'</p>'+'<button class="rvb" id="rv">タップして答えの候補を表示</button><div id="ops" hidden>'+q.o.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div><div id="fb"></div>';
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickAns(+b.dataset.i));
+  $('#rv').onclick=()=>{$('#rv').hidden=true;$('#ops').hidden=false}}
 function pickAns(i){const q=Q[qi],ok=i===q.a;
   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const j=+b.dataset.i;if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
   const r=LS.get('mx_rec',{}),x=r[q.u]||{c:0,n:0};x.n++;if(ok)x.c++;r[q.u]=x;LS.set('mx_rec',r);
@@ -343,6 +350,9 @@ let HIT=[],GV={X0:-5,X1:9,w:1,h:1},DR=null;
   cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',()=>{DR=null});
 })();
 
+let G2=LS.get('mx_g2','on');
+function setG2(v){G2=v;LS.set('mx_g2',v);$('#g2b').hidden=v==='off';$('#t2').classList.toggle('on',v==='on');$('#t2').setAttribute('aria-pressed',v==='on');$('#t2 .tx').textContent=v==='on'?'オン':'オフ';if(v==='on')draw2()}
+$('#t2').onclick=()=>setG2(G2==='on'?'off':'on');setG2(G2);
 setMode(1);go('home');
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#off').textContent='✓ オフラインでも使えます（保存済み）'}).catch(()=>{})});
 else if(location.protocol==='file:')$('#off').textContent='ネット接続なしで動作中';
