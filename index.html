@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>2次関数の最大・最小ドリル</title>
-<meta name="claude:search" content="2次関数 y=a(x-p)^2+q の最大値・最小値を練習する数学ドリル。単元メニューから10問ずつ出題し、解説・正答率・間違えた問題の復習がある。軸が動く・範囲が動く・範囲が広がる場合のグラフも動かして確かめられる。数学I 高校数学。">
+<meta name="description" content="2次関数 y=a(x-p)^2+q の最大値・最小値を練習する数学ドリル。7つの単元（頂点・定義域つき・軸が動く・範囲が動く・範囲が広がる・正誤・逆問題）から10問ずつ出題し、解説・正答率・間違えた問題の復習がある。グラフを動かして場合分けも確かめられる。数学I。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f4b8f">
@@ -51,7 +51,7 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
 .qt{font-size:1.05rem;font-weight:700;line-height:1.7;margin:6px 0 10px}
 .fb{margin-top:10px;padding:10px;border-radius:10px;border:1.5px solid var(--line);font-size:.9rem}.fb.ok{border-color:var(--min)}.fb.ng{border-color:var(--max)}
 .fb button{margin:4px 6px 0 0;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}.fb button.p{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
-.tgl{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--mut);font-size:.8rem;cursor:pointer;padding:2px}
+.tgl{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--mut);font-size:.8rem;cursor:pointer;padding:2px}
 .sw2{width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;display:inline-block;transition:.15s}
 .sw2::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .tgl.on .sw2{background:var(--acc)}.tgl.on .sw2::after{left:21px}
@@ -63,43 +63,46 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
 <h1>数学ドリル　2次関数の最大・最小</h1>
 <div class="card"><div id="hsum"></div></div>
 <div class="menu" id="hmenu"></div>
-<div class="menu" style="margin-top:8px"><button class="uc wide" id="hrev" onclick="start('review',1)"></button><button class="uc wide" onclick="go('graph')"><b>グラフで確かめる</b><span class="note">軸・範囲を動かして、最大・最小と場合分けを見る</span></button></div>
+<div class="menu" style="margin-top:8px"><button class="uc wide" id="hmix" onclick="start('mix')"></button><button class="uc wide" id="hrev" onclick="start('review',1)"></button><button class="uc wide" onclick="go('graph')"><b>グラフで確かめる</b><span class="note">軸・範囲を動かして、最大・最小と場合分けを見る</span></button></div>
 <p style="text-align:center"><button class="back" id="hreset">記録をリセット</button> <button class="back" id="hfx"></button></p>
+<p class="note" id="off" style="text-align:center"></p>
 </main>
 <main id="graph" hidden>
 <button class="back" id="gback">← 戻る</button>
 <h1>2次関数の最大・最小　― 軸・範囲を動かして場合分けを見る</h1>
-<div class="tabs" id="tabs">
-  <button data-m="1" class="on">軸が動く</button>
-  <button data-m="2">範囲が動く</button>
-  <button data-m="3">範囲が広がる</button>
+<div class="tabs" id="tabs" role="tablist">
+  <button data-m="1" class="on" role="tab" aria-selected="true">軸が動く</button>
+  <button data-m="2" role="tab" aria-selected="false">範囲が動く</button>
+  <button data-m="3" role="tab" aria-selected="false">範囲が広がる</button>
 </div>
 <div class="card">
   <div class="eq" id="eq"></div>
-  <canvas id="cv" style="touch-action:pan-y"></canvas>
+  <canvas id="cv" role="img" aria-label="2次関数のグラフ" style="touch-action:pan-y"></canvas>
   <div class="res" id="res" style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)"></div>
   <div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大　<span class="sw" style="background:var(--min)"></span>最小　破線：軸　帯：定義域<br>赤・緑の点や、範囲の両端の青い丸（↔）をドラッグすると範囲が動きます。タップすると範囲が1ずつ広がります。</div>
 </div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg)"></div><button class="tgl" id="t2" aria-pressed="false"><span class="tx">オフ</span><span class="sw2"></span></button></div><div id="g2b"><canvas id="cv2" style="aspect-ratio:16/9;margin-top:4px"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg)"></div><button class="tgl" id="t2" aria-pressed="false"><span class="tx">オフ</span><span class="sw2"></span></button></div><div id="g2b"><canvas id="cv2" role="img" aria-label="最大値・最小値のグラフ" style="aspect-ratio:16/9;margin-top:4px"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div></div>
 <div class="card" id="ctl">
   <div class="btns" style="margin:0 0 10px"><button class="p" id="play">▶ 自動で動かす</button><button id="reset">リセット</button></div>
-  <div class="row" data-k="a"><label>a（開き）</label><input type="range" min="-2" max="2" step="0.5"><output></output></div>
-  <div class="row" data-k="p"><label>軸 p</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
-  <div class="row" data-k="q"><label>頂点 q</label><input type="range" min="-5" max="5" step="0.5"><output></output></div>
-  <div class="row" data-k="L"><label>範囲の左端</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
-  <div class="row" data-k="R"><label>範囲の右端</label><input type="range" min="-4" max="8" step="0.1"><output></output></div>
+  <div class="row" data-k="a"><label for="sl-a">a（開き）</label><input id="sl-a" type="range" min="-2" max="2" step="0.5"><output></output></div>
+  <div class="row" data-k="p"><label for="sl-p">軸 p</label><input id="sl-p" type="range" min="-5" max="9" step="0.1"><output></output></div>
+  <div class="row" data-k="q"><label for="sl-q">頂点 q</label><input id="sl-q" type="range" min="-5" max="5" step="0.5"><output></output></div>
+  <div class="row" data-k="L"><label for="sl-L">範囲の左端</label><input id="sl-L" type="range" min="-5" max="9" step="0.1"><output></output></div>
+  <div class="row" data-k="R"><label for="sl-R">範囲の右端</label><input id="sl-R" type="range" min="-5" max="9" step="0.1"><output></output></div>
 </div>
 <div class="card" id="tbl"></div>
 <div class="card"><div class="btns" style="margin:0 0 8px"><button class="p" id="newp">問題を出す</button><button id="showa" style="display:none">答えを見る</button></div><div id="pbody"></div></div>
-<p class="note" id="off" style="text-align:center"></p>
 </main>
 <main id="drill" hidden><button class="back" onclick="go('home')">← メニュー</button><div class="card" id="dq"></div></main>
+<script>/* v3以前の保存データを新しいキーへ引き継ぐ */
+try{[['mx_rec','quad-maxmin-rec'],['mx_wrong','quad-maxmin-wrong'],['mx_g2b','quad-maxmin-g2'],['math-drill-fx','quad-maxmin-fx']].forEach(([o,n])=>{const v=localStorage.getItem(o);if(v!==null&&localStorage.getItem(n)===null)localStorage.setItem(n,v)})}catch(e){}
+</script>
 <script>/* 正解・まちがいの演出 */
 /* 正解の演出（クラッカー・紙ふぶき・くす玉）。設定でオフにできる。 */
 const FX=(()=>{
  const COL=['#ff4d6d','#ffd23f','#3bceac','#4d9de0','#a06cd5','#ff9f1c','#ffffff'];
  let cv,cx,ps=[],raf=0,W=0,H=0;
- const on=()=>{try{const v=localStorage.getItem('math-drill-fx');if(v)return JSON.parse(v)!=='off'}catch(e){}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
+ const on=()=>{try{const v=localStorage.getItem('quad-maxmin-fx');if(v)return JSON.parse(v)!=='off'}catch(e){}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
  function init(){if(cv)return;cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999';document.body.appendChild(cv);cx=cv.getContext('2d');rs();addEventListener('resize',rs)}
  function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
  const R=(a,b)=>a+Math.random()*(b-a);
@@ -111,7 +114,7 @@ const FX=(()=>{
  /* 毎回の正解：左右下からクラッカー＋紙ふぶき */
  function pop(txt,lv){if(!on())return;init();lv=lv||1;const m=[0,.6,1,1.5,2.2][lv]||1;add(0,H*.9,-1.0,20+lv*3,Math.round(26*m));add(W,H*.9,-Math.PI+1.0,20+lv*3,Math.round(26*m));if(lv>=2)add(W/2,H*.35,-Math.PI/2,13,Math.round(20*m),1);if(lv>=3){add(0,H*.5,-.5,18,30);add(W,H*.5,-Math.PI+.5,18,30)}if(lv>=4){add(W/2,H*.1,Math.PI/2,14,80)}banner(txt||'🎉 正解！',lv>=3);run()}
  /* まちがい：しょんぼり＋はげまし（派手にしない） */
- function oops(txt,lost){if(!on())return;init();document.querySelectorAll('.fxb').forEach(e=>e.remove());const d=document.createElement('div');d.className='fxb';d.textContent=txt;d.style.cssText='position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font:800 26px/1.3 sans-serif;color:#fff;background:#4d6a8f;padding:.3em .8em;border-radius:.6em;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:10000;pointer-events:none;width:max-content;max-width:90vw;text-align:center;box-sizing:border-box;transition:opacity .4s';document.body.appendChild(d);
+ function oops(txt,lost){if(!on())return;init();document.querySelectorAll('.fxb').forEach(e=>e.remove());const d=document.createElement('div');d.className='fxb';d.textContent=txt;d.style.cssText='position:fixed;left:50%;top:9%;transform:translate(-50%,-50%);font:800 26px/1.3 sans-serif;color:#fff;background:#4d6a8f;padding:.3em .8em;border-radius:.6em;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:10000;pointer-events:none;width:max-content;max-width:90vw;text-align:center;box-sizing:border-box;transition:opacity .4s';document.body.appendChild(d);
   d.animate([{transform:'translate(-50%,-50%) translateX(0)'},{transform:'translate(-50%,-50%) translateX(-12px)'},{transform:'translate(-50%,-50%) translateX(12px)'},{transform:'translate(-50%,-50%) translateX(-8px)'},{transform:'translate(-50%,-50%) translateX(8px)'},{transform:'translate(-50%,-50%) translateX(0)'}],{duration:450});
   /* 雨つぶ（青い小さなしずく）を上から */
   for(let i=0;i<(lost?34:20);i++)ps.push({x:R(0,W),y:R(-80,0),vx:0,vy:R(2,5),w:4,h:12,r:0,vr:0,c:'#7aa7d9',life:90,t:0,k:2});
@@ -133,7 +136,7 @@ const FX=(()=>{
   }else{const lost=STK>=3;
    oops(lost?'😢 '+STK+'連続でストップ… 次はいける！':['😣 残念…','💪 次はいける！','🔥 もっと頑張れ！','🌱 ここから伸びる！'][(Math.random()*4)|0],lost);STK=0}
  }
- function toggle(){try{localStorage.setItem('math-drill-fx',JSON.stringify(on()?'off':'on'))}catch(e){}}
+ function toggle(){try{localStorage.setItem('quad-maxmin-fx',JSON.stringify(on()?'off':'on'))}catch(e){}}
  return {pop,big,oops,on,cheer,toggle};
 })();
 
@@ -156,7 +159,7 @@ function info(){
   const xs=v=>[...new Set(cand.filter(c=>Math.abs(c[1]-v)<1e-9).map(c=>c[0]))];
   const mid=(L+R)/2;
   let cmin,cmax;
-  if(a===0){cmin=cmax='a=0 のため 1次関数（定数）';}
+  if(a===0){cmin=cmax='a=0 のため定数関数 y=q（どの x でも同じ値）';}
   else{
     const near=p<L?'軸が範囲の左':p>R?'軸が範囲の右':'軸が範囲内';
     const vtx=`${near}（軸 p=${fm(p)}）`;
@@ -174,7 +177,7 @@ function draw(){
   const sx=x=>(x-X0)/(X1-X0)*w, sy=y=>h-(y-Y0)/(Y1-Y0)*h;
   ctx.clearRect(0,0,w,h);
   ctx.font='11px system-ui';ctx.textAlign='center';
-  for(let x=Math.ceil(X0);x<=X1;x++){ctx.strokeStyle=x===0?css('--mut'):css('--grid');ctx.lineWidth=x===0?1.3:1;ctx.beginPath();ctx.moveTo(sx(x),0);ctx.lineTo(sx(x),h);ctx.stroke();if(x!==0){ctx.fillStyle=css('--mut');ctx.fillText(fm(x),sx(x),sy(0)+13)}}
+  for(let x=Math.ceil(X0);x<=X1;x++){ctx.strokeStyle=x===0?css('--mut'):css('--grid');ctx.lineWidth=x===0?1.3:1;ctx.beginPath();ctx.moveTo(sx(x),0);ctx.lineTo(sx(x),h);ctx.stroke();if(x!==0){ctx.fillStyle=css('--mut');ctx.fillText(fm(x),Math.min(w-9,Math.max(9,sx(x))),sy(0)+13)}}
   for(let y=Math.ceil(Y0);y<=Y1;y+=2){ctx.strokeStyle=y===0?css('--mut'):css('--grid');ctx.lineWidth=y===0?1.3:1;ctx.beginPath();ctx.moveTo(0,sy(y));ctx.lineTo(w,sy(y));ctx.stroke();if(y!==0){ctx.textAlign='left';ctx.fillStyle=css('--mut');ctx.fillText(fm(y),sx(0)+4,sy(y)-3);ctx.textAlign='center'}}
   // range band
   ctx.fillStyle=css('--band');ctx.fillRect(sx(S.L),0,sx(S.R)-sx(S.L),h);
@@ -189,12 +192,15 @@ function draw(){
   if(S.R>S.L)path(S.L,S.R,4,1);
   // points
   const I=info();
-  const dot=(x,y,c,lab,dy)=>{const px=sx(x),py=sy(y);if(py<0||py>h)return;HIT.push({px,py,end:x===S.L?'L':x===S.R?'R':'V'});ctx.strokeStyle=c;ctx.globalAlpha=.3;ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,12,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=c;ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();ctx.strokeStyle=css('--card');ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=c;ctx.font='bold 12px system-ui';ctx.fillText(lab,Math.min(w-30,Math.max(30,px)),py+dy)};
-  I.xmin.forEach(x=>dot(x,I.mn,css('--min'),'最小 '+fm(I.mn),I.mn<=I.mx&&S.a>0?20:18));
-  I.xmax.forEach(x=>dot(x,I.mx,css('--max'),'最大 '+fm(I.mx),-12));
+  const dot=(x,y,c,lab,dy)=>{const px=sx(x),py=sy(y);if(py<0||py>h)return;HIT.push({px,py,end:x===S.L?(mode===3?'N':'L'):x===S.R?'R':'V'});ctx.strokeStyle=c;ctx.globalAlpha=.3;ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,12,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=c;ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();ctx.strokeStyle=css('--card');ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=c;ctx.font='bold 12px system-ui';ctx.fillText(lab,Math.min(w-30,Math.max(30,px)),py+dy)};
+  if(S.a!==0){I.xmin.forEach(x=>dot(x,I.mn,css('--min'),'最小 '+fm(I.mn),I.mn<=I.mx&&S.a>0?20:18));
+  I.xmax.forEach(x=>dot(x,I.mx,css('--max'),'最大 '+fm(I.mx),-12))}
   ctx.font='11px system-ui';ctx.fillStyle=css('--acc');
   ctx.fillText('p='+fm(S.p),Math.min(w-20,Math.max(20,sx(S.p))),12);
-  [['L',S.L],['R',S.R]].forEach(([e,x])=>{const px=sx(x),py=h-20;HIT.push({px,py,end:e});ctx.fillStyle=css('--acc');ctx.beginPath();ctx.arc(px,py,10,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-5,py);ctx.lineTo(px+5,py);ctx.moveTo(px-5,py);ctx.lineTo(px-2,py-3);ctx.moveTo(px-5,py);ctx.lineTo(px-2,py+3);ctx.moveTo(px+5,py);ctx.lineTo(px+2,py-3);ctx.moveTo(px+5,py);ctx.lineTo(px+2,py+3);ctx.stroke()});
+  const grip=(px,py,e,col)=>{HIT.push({px,py,end:e});ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py,10,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-5,py);ctx.lineTo(px+5,py);ctx.moveTo(px-5,py);ctx.lineTo(px-2,py-3);ctx.moveTo(px-5,py);ctx.lineTo(px-2,py+3);ctx.moveTo(px+5,py);ctx.lineTo(px+2,py-3);ctx.moveTo(px+5,py);ctx.lineTo(px+2,py+3);ctx.stroke()};
+  if(mode!==3)grip(sx(S.L),h-20,'L',css('--acc'));
+  grip(sx(S.R),h-20,'R',css('--acc'));
+  if(mode===1)grip(sx(S.p),h-48,'P',css('--mut'));
 }
 let PB=null,ans=false;
 const FE=(a,pp,q,xs='x')=>{const c=a===1?'':a===-1?'−':fm(a);let b;if(typeof pp==='string')b='('+xs+'−'+pp+')';else b=pp===0?(/[+−]/.test(xs)?'('+xs+')':xs):'('+xs+(pp>0?'−':'+')+fm(Math.abs(pp))+')';return c+b+'²'+(q===0?'':(q>0?'+':'−')+fm(Math.abs(q)))};
@@ -252,20 +258,21 @@ function draw2(){
   c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
   const {a,p,q,L,R}=S,wd=R-L;let lo,hi,cur,fn,name,br;
   if(mode===1){lo=-4;hi=8;cur=p;fn=t=>mm(a,t,q,L,R);name='軸 p';br=[[L,'p=左端'],[(L+R)/2,'p=中央'],[R,'p=右端']]}
-  else if(mode===2){lo=-4;hi=8;cur=L;fn=t=>mm(a,p,q,t,t+wd);name='範囲の左端 L（幅 '+fm(wd)+'）';br=[[p,'p=左端'],[p-wd/2,'p=中央'],[p-wd,'p=右端']]}
-  else{lo=L;hi=Math.max(L+1,8);cur=R;fn=t=>mm(a,p,q,L,t);name='範囲の右端 R';br=[[2*p-L,'p=中央'],[p,'p=右端']]}
+  else if(mode===2){lo=-4;hi=8;cur=L;fn=t=>mm(a,p,q,t,t+wd);name='範囲の左端 L（幅 '+fm(wd)+'）';br=[[p,'L=p（軸が左端）'],[p-wd/2,'L=p−w/2（軸が中央）'],[p-wd,'L=p−w（軸が右端）']]}
+  else{lo=L;hi=Math.max(L+1,8);cur=R;fn=t=>mm(a,p,q,L,t);name='範囲の右端 R';br=[[2*p-L,'R=2p−L（軸が中央）'],[p,'R=p（軸が右端）']]}
   $('#ptitle').textContent='最大値・最小値を「'+name+'」の関数として見る';
+  c.setAttribute('aria-label',$('#ptitle').textContent);
   if(G2==='off')return;
   const N=240,P=[];let y0=1e9,y1=-1e9;
   for(let i=0;i<=N;i++){const t=lo+(hi-lo)*i/N,r=fn(t);P.push([t,r[0],r[1]]);y0=Math.min(y0,r[1]);y1=Math.max(y1,r[0])}
   if(y1-y0<1){y0-=.5;y1+=.5}const pad=(y1-y0)*.1;y0-=pad;y1+=pad;
-  const m={l:38,r:10,t:22,b:22},sx=t=>m.l+(t-lo)/(hi-lo)*(w-m.l-m.r),sy=v=>h-m.b-(v-y0)/(y1-y0)*(h-m.t-m.b);
+  const m={l:38,r:10,t:40,b:22},sx=t=>m.l+(t-lo)/(hi-lo)*(w-m.l-m.r),sy=v=>h-m.b-(v-y0)/(y1-y0)*(h-m.t-m.b);
   x.font='11px system-ui';x.lineWidth=1;
   const st=[1,2,5,10,20,50,100,200].find(s=>(y1-y0)/s<=6)||500;
   x.textAlign='right';for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st){x.strokeStyle=v===0?css('--mut'):css('--grid');x.beginPath();x.moveTo(m.l,sy(v));x.lineTo(w-m.r,sy(v));x.stroke();x.fillStyle=css('--mut');x.fillText(fm(v),m.l-4,sy(v)+4)}
   x.textAlign='center';for(let t=Math.ceil(lo);t<=hi;t+=hi-lo>10?2:1){x.strokeStyle=t===0?css('--mut'):css('--grid');x.beginPath();x.moveTo(sx(t),m.t);x.lineTo(sx(t),h-m.b);x.stroke();x.fillStyle=css('--mut');x.fillText(fm(t),sx(t),h-6)}
   x.setLineDash([3,4]);x.strokeStyle=css('--mut');
-  br.filter(b=>b[0]>=lo&&b[0]<=hi).sort((u,v)=>u[0]-v[0]).forEach((b,i)=>{x.beginPath();x.moveTo(sx(b[0]),m.t);x.lineTo(sx(b[0]),h-m.b);x.stroke();x.fillStyle=css('--fg');x.fillText(b[1],Math.min(w-28,Math.max(28,sx(b[0]))),11+(i%2)*10)});
+  br.filter(b=>b[0]>=lo&&b[0]<=hi).sort((u,v)=>u[0]-v[0]).forEach((b,i)=>{x.beginPath();x.moveTo(sx(b[0]),m.t);x.lineTo(sx(b[0]),h-m.b);x.stroke();x.fillStyle=css('--fg');x.fillText(b[1],Math.min(w-28,Math.max(28,sx(b[0]))),11+(i%3)*10)});
   x.setLineDash([]);
   [[2,'--min'],[1,'--max']].forEach(([k,col])=>{x.strokeStyle=css(col);x.lineWidth=2.5;x.beginPath();P.forEach((r,i)=>{i?x.lineTo(sx(r[0]),sy(r[k])):x.moveTo(sx(r[0]),sy(r[k]))});x.stroke()});
   const cc=Math.min(hi,Math.max(lo,cur)),r=fn(cc);
@@ -274,110 +281,132 @@ function draw2(){
 }
 function render(){
   const {a,p,q,L,R}=S;
-  $('#eq').textContent=`y = ${a===1?'':a===-1?'−':fm(a)}(x ${p>=0?'−':'+'} ${fm(Math.abs(p))})² ${q>=0?'+':'−'} ${fm(Math.abs(q))}　（${fm(L)} ≦ x ≦ ${fm(R)}）`;
+  $('#eq').textContent=a===0?`y = ${fm(q)}（定数関数）　（${fm(L)} ≦ x ≦ ${fm(R)}）`:`y = ${a===1?'':a===-1?'−':fm(a)}(x ${p>=0?'−':'+'} ${fm(Math.abs(p))})² ${q>=0?'+':'−'} ${fm(Math.abs(q))}　（${fm(L)} ≦ x ≦ ${fm(R)}）`;
   document.querySelectorAll('#ctl .row').forEach(r=>{const k=r.dataset.k;r.querySelector('input').value=S[k];r.querySelector('output').textContent=fm(S[k]);r.classList.toggle('act',k===ACT[mode]||(mode===2&&k==='R'))});
   const I=info();
-  $('#res').innerHTML=negNote()+`<p><span class="mx">最大値 ${fm(I.mx)}</span>（x = ${I.xmax.map(fm).join(', ')}）<br><span class="note">${I.cmax}</span></p><p><span class="mn">最小値 ${fm(I.mn)}</span>（x = ${I.xmin.map(fm).join(', ')}）<br><span class="note">${I.cmin}</span></p>`;
+  $('#res').innerHTML=negNote()+`<p><span class="mx">最大値 ${fm(I.mx)}</span>（x = ${a===0?'すべての x':I.xmax.map(fm).join(', ')}）<br><span class="note">${I.cmax}</span></p><p><span class="mn">最小値 ${fm(I.mn)}</span>（x = ${a===0?'すべての x':I.xmin.map(fm).join(', ')}）<br><span class="note">${I.cmin}</span></p>`;
+  cv.setAttribute('aria-label','2次関数のグラフ。最大値 '+fm(I.mx)+'、最小値 '+fm(I.mn)+'。');
   draw();draw2();drawTbl();drawProb();
 }
 document.querySelectorAll('#ctl input').forEach(inp=>inp.addEventListener('input',e=>{
   const k=e.target.closest('.row').dataset.k,v=+e.target.value;
-  if(mode===2&&(k==='L'||k==='R')){const d=v-S[k];S.L+=d;S.R+=d}
+  if(mode===2&&(k==='L'||k==='R')){let d=v-S[k];d=Math.max(-5-S.L,Math.min(9-S.R,d));S.L=Math.round((S.L+d)*10)/10;S.R=Math.round((S.R+d)*10)/10}
   else{S[k]=v;if(k==='L'&&S.R<S.L)S.R=S.L;if(k==='R'&&S.L>S.R)S.L=S.R}
   stop();render();
 }));
-function setMode(m){stop();PB=null;ans=false;mode=m;S={...PRE[m]};document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
-  document.querySelector('[data-k="R"] label').textContent=m===2?'範囲の右端':'範囲の右端';
-  W=S.R-S.L;render()}
+function setMode(m){stop();PB=null;ans=false;mode=m;S={...PRE[m]};document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',+b.dataset.m===m);b.setAttribute('aria-selected',+b.dataset.m===m)});
+    W=S.R-S.L;render()}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
 function stop(){playing=false;cancelAnimationFrame(raf);$('#play').textContent='▶ 自動で動かす'}
 function tick(ts){
   if(!playing)return;
   t=(t+0.004)%2;const u=t<1?t:2-t; // 0..1..0
   if(mode===1)S.p=-3+u*10;
-  else if(mode===2){const l=-4+u*9;S.R+=l-S.L;S.L=l}
-  else S.R=S.L+0.2+u*7.8;
+  else if(mode===2){const wd=S.R-S.L,l=-5+u*(14-wd);S.R=l+wd;S.L=l}
+  else S.R=S.L+0.2+u*(Math.min(9,S.L+8)-S.L-0.2);
   render();raf=requestAnimationFrame(tick);
 }
 $('#play').onclick=()=>{if(playing){stop();return}playing=true;t=0;$('#play').textContent='❚❚ 停止';raf=requestAnimationFrame(tick)};
 $('#reset').onclick=()=>setMode(mode);
 window.addEventListener('resize',()=>{draw();draw2()});
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const wrongList=()=>{const m=new Map();LS.get('quad-maxmin-wrong',[]).forEach(z=>m.set(z.h,z));return [...m.values()]};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ri=(x,y)=>x+Math.floor(Math.random()*(y-x+1)),pick=x=>x[Math.floor(Math.random()*x.length)];
-const U=[{k:'v',t:'頂点・軸（平方完成）',d:'y=ax²+bx+c の頂点'},{k:'f',t:'定義域つきの最大・最小',d:'軸も範囲も固定'},{k:'m1',t:'軸が動く',d:'p による場合分け'},{k:'m2',t:'範囲が動く',d:'t による場合分け'},{k:'m3',t:'範囲が広がる',d:'R による場合分け'},{k:'t',t:'正誤・組み合わせ',d:'共通テスト型'}];
+const U=[{k:'v',t:'頂点・軸（平方完成）',d:'y=ax²+bx+c の頂点'},{k:'f',t:'定義域つきの最大・最小',d:'軸も範囲も固定'},{k:'m1',t:'軸が動く',d:'p による場合分け'},{k:'m2',t:'範囲が動く',d:'L による場合分け'},{k:'m3',t:'範囲が広がる',d:'R による場合分け'},{k:'t',t:'正誤・組み合わせ',d:'共通テスト型'},{k:'r',t:'逆問題（a を求める）',d:'最大・最小の値から決める'}];
 let Q=[],qi=0,sc=0,unitK='',fromQ=false,rs=false;
 const fxLabel=()=>{$('#hfx').textContent='演出：'+(FX.on()?'オン':'オフ')};
 $('#hfx').onclick=()=>{FX.toggle();fxLabel();if(FX.on())FX.pop('🎉 演出オン！')};fxLabel();
 function go(s){['home','drill','graph'].forEach(i=>{$('#'+i).hidden=i!==s});if(s==='home'){fromQ=false;drawHome()}if(s==='graph')render();scrollTo(0,0)}
 $('#gback').onclick=()=>go(fromQ?'drill':'home');
-$('#hreset').onclick=()=>{const b=$('#hreset');if(!rs){rs=true;b.textContent='もう一度押すと記録を消します';setTimeout(()=>{rs=false;b.textContent='記録をリセット'},3000)}else{rs=false;LS.set('mx_rec',{});LS.set('mx_wrong',[]);b.textContent='記録をリセット';drawHome()}};
-function drawHome(){const rec=LS.get('mx_rec',{}),wr=LS.get('mx_wrong',[]);let C=0,N=0;
+$('#hreset').onclick=()=>{const b=$('#hreset');if(!rs){rs=true;b.textContent='もう一度押すと記録を消します';setTimeout(()=>{rs=false;b.textContent='記録をリセット'},3000)}else{rs=false;LS.set('quad-maxmin-rec',{});LS.set('quad-maxmin-wrong',[]);b.textContent='記録をリセット';drawHome()}};
+function drawHome(){const rec=LS.get('quad-maxmin-rec',{}),wr=wrongList();let C=0,N=0;
   U.forEach(u=>{const r=rec[u.k]||{c:0,n:0};C+=r.c;N+=r.n});
   $('#hsum').innerHTML=N?'これまでの正答率 <b>'+Math.round(C/N*100)+'%</b>（'+C+'/'+N+'問）':'まだ記録がありません。単元を選んで 10問に挑戦しましょう。';
-  $('#hmenu').innerHTML=U.map(u=>{const r=rec[u.k]||{c:0,n:0},p=r.n?Math.round(r.c/r.n*100):0;return '<button class="uc" onclick="start(\''+u.k+'\')"><b>'+u.t+'</b><span class="note">'+u.d+'</span><span class="bar"><i style="width:'+p+'%"></i></span><span class="note">'+(r.n?p+'%（'+r.c+'/'+r.n+'問）':'未挑戦')+'</span></button>'}).join('');
-  $('#hrev').innerHTML='<b>間違えた問題を復習（'+wr.length+'問）</b><span class="note">正解すると復習リストから消えます</span>';$('#hrev').disabled=!wr.length}
+  const lb=r=>'前回 '+r.last+'/10・最高 '+r.best+'/10';
+  $('#hmenu').innerHTML=U.map(u=>{const r=rec[u.k]||{c:0,n:0},p=r.n?Math.round(r.c/r.n*100):0;return '<button class="uc" onclick="start(\''+u.k+'\')"><b>'+u.t+'</b><span class="note">'+u.d+'</span><span class="bar"><i style="width:'+p+'%"></i></span><span class="note">'+(r.n?p+'%（'+r.c+'/'+r.n+'問）':'未挑戦')+'</span>'+(r.last!=null?'<span class="note">'+lb(r)+'</span>':'')+'</button>'}).join('');
+  const mx=rec.mix||{};$('#hmix').innerHTML='<b>まぜて10問</b><span class="note">単元をまたいでランダムに出題'+(mx.last!=null?'　'+lb(mx):'')+'</span>';
+  $('#hrev').innerHTML='<b>間違えた問題を復習（'+wr.length+'問）</b><span class="note">正解すると復習リストから消えます（最大40問まで保存）</span>';$('#hrev').disabled=!wr.length}
 const mc=(c,w)=>{const o=shuffle([c,...w]);return{o,a:o.indexOf(c)}};
 function numOpts(an,c){const s=[...new Set(c.filter(v=>v!==an))];let k=1;while(s.length<3&&k<60){const v=an+(k%2?1:-1)*ri(1,3);if(v!==an&&!s.includes(v))s.push(v);k++}return mc(fm(an),shuffle(s).slice(0,3).map(fm))}
 function expl(a,p,q,L,R,t){const f=x=>a*(x-p)**2+q,[mx,mn]=mm(a,p,q,L,R),inr=p>=L&&p<=R;
   return '軸は x='+fm(p)+'、定義域は '+fm(L)+' ≦ x ≦ '+fm(R)+'。f('+fm(L)+')='+fm(f(L))+'、f('+fm(R)+')='+fm(f(R))+(inr?'、頂点 f('+fm(p)+')='+fm(q):'')+'。よって'+t+'値は '+fm(t==='最大'?mx:mn)+'。'}
+const POLY=(a,b,c)=>(a===1?'':a===-1?'−':fm(a))+'x²'+(b?(b>0?'＋':'−')+(Math.abs(b)===1?'':Math.abs(b))+'x':'')+(c?(c>0?'＋':'−')+Math.abs(c):'');
+const EXPP=(a,q,v)=>{const c=a===1?'':a===-1?'−':fm(a),b=Math.abs(2*a),k=Math.abs(a);return c+'x²'+(a>0?'−':'＋')+b+v+'x'+(a>0?'＋':'−')+(k===1?'':k)+v+'²'+(q?(q>0?'＋':'−')+Math.abs(q):'')};
+const FG=(ex,a,pp,q)=>ex?(typeof pp==='string'?EXPP(a,q,pp):POLY(a,-2*a*pp,a*pp*pp+q)):FE(a,pp,q);
+const EXN=(ex,a,pp,q)=>ex?'平方完成すると f(x) = '+FE(a,pp,q)+'。':'';
 function gV(){const nz=[-4,-3,-2,-1,1,2,3,4],a=pick([1,2,-1,-2]),p=pick(nz),q=pick(nz),b=-2*a*p,c=a*p*p+q;
-  const poly=(a===1?'':a===-1?'−':fm(a))+'x²'+(b?(b>0?'＋':'−')+(Math.abs(b)===1?'':Math.abs(b))+'x':'')+(c?(c>0?'＋':'−')+Math.abs(c):'');
   const P=(x,y)=>'('+fm(x)+', '+fm(y)+')',cor=P(p,q),ws=[...new Set([P(-p,q),P(p,-q),P(p,c),P(-p,-q),P(p+1,q)].filter(x=>x!==cor))].slice(0,3);
-  return{u:'v',h:'y = '+poly+' の頂点の座標を求めよ。',...mc(cor,ws),e:'平方完成すると y = '+FE(a,p,q)+'。頂点は '+cor+'、軸は x='+fm(p)+'。'}}
+  return{u:'v',h:'y = '+POLY(a,b,c)+' の頂点の座標を求めよ。',...mc(cor,ws),e:'平方完成すると y = '+FE(a,p,q)+'。頂点は '+cor+'、軸は x='+fm(p)+'。'}}
 function gF(){let a,p,q,L,R;do{a=pick([1,2,-1,-2]);p=ri(-3,5);q=ri(-4,4);L=ri(-3,1);R=L+ri(3,5)}while(p===(L+R)/2);
-  const f=x=>a*(x-p)**2+q,[mx,mn]=mm(a,p,q,L,R),t=pick(['最大','最小']),an=t==='最大'?mx:mn;
-  return{u:'f',h:'f(x) = '+FE(a,p,q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）の'+t+'値を求めよ。',...numOpts(an,[f(L),f(R),q,t==='最大'?mn:mx]),e:expl(a,p,q,L,R,t),g:{m:1,S:{a,p,q,L,R}}}}
+  const ex=Math.random()<.5,f=x=>a*(x-p)**2+q,[mx,mn]=mm(a,p,q,L,R),t=pick(['最大','最小']),an=t==='最大'?mx:mn;
+  return{u:'f',h:'f(x) = '+FG(ex,a,p,q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）の'+t+'値を求めよ。',...numOpts(an,[f(L),f(R),q,t==='最大'?mn:mx]),e:EXN(ex,a,p,q)+expl(a,p,q,L,R,t),g:{m:1,S:{a,p,q,L,R}}}}
 function gP(m,form){
-  const n=+m[1],a=pick([1,2,-1,-2]),q=ri(-3,3);let p,L,R,w;
-  if(n===1){L=ri(-2,1);R=L+ri(3,5);p=0}else if(n===2){w=pick([2,3,4]);p=ri(-1,5);L=0;R=w}else{L=ri(-1,2);p=L+ri(1,4);R=L+1}
-  const mid=(L+R)/2;
+  const n=+m[1],a=pick([1,2,-1,-2]),q=ri(-3,3),ex=Math.random()<.5;let p,L,R,w;
+  if(n===1){L=ri(-2,1);R=L+ri(3,5);p=0}else if(n===2){w=pick([2,3,4]);p=ri(-1,5);L=0;R=w}else{L=ri(-1,2);p=L+ri(1,3);R=L+1}
+  const mid=(L+R)/2,F=pp=>FG(ex,a,pp,q),X=pp=>EXN(ex,a,pp,q);
   if(form==='num'){let k,S2,fn;
-    if(n===1){do{k=ri(L-3,R+3)}while(k===mid);S2={a,p:k,q,L,R};fn='f(x) = '+FE(a,'p',q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）について、p = '+fm(k)}
-    else if(n===2){do{k=ri(p-w-3,p+2)}while(k===p-w/2);S2={a,p,q,L:k,R:k+w};fn='f(x) = '+FE(a,p,q)+'（t ≦ x ≦ t+'+w+'）について、t = '+fm(k)}
-    else{do{k=ri(L+1,p+4)}while(k===2*p-L);S2={a,p,q,L,R:k};fn='f(x) = '+FE(a,p,q)+'（'+fm(L)+' ≦ x ≦ R）について、R = '+fm(k)}
+    if(n===1){do{k=ri(Math.max(-5,L-3),Math.min(9,R+3))}while(k===mid);S2={a,p:k,q,L,R};fn='f(x) = '+F('p')+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）について、p = '+fm(k)}
+    else if(n===2){do{k=ri(Math.max(-5,p-w-3),Math.min(p+2,9-w))}while(k===p-w/2);S2={a,p,q,L:k,R:k+w};fn='f(x) = '+F(p)+'（L ≦ x ≦ L+'+w+'）について、L = '+fm(k)}
+    else{do{k=ri(L+1,Math.min(9,p+4))}while(k===2*p-L);S2={a,p,q,L,R:k};fn='f(x) = '+F(p)+'（'+fm(L)+' ≦ x ≦ R）について、R = '+fm(k)}
     const t=pick(['最大','最小']),[mx,mi]=mm(a,S2.p,q,S2.L,S2.R),an=t==='最大'?mx:mi,f=x=>a*(x-S2.p)**2+q;
-    return{u:m,h:fn+' のときの'+t+'値を求めよ。',...numOpts(an,[f(S2.L),f(S2.R),q,t==='最大'?mi:mx]),e:expl(a,S2.p,q,S2.L,S2.R,t),g:{m:n,S:S2}}}
+    return{u:m,h:fn+' のときの'+t+'値を求めよ。',...numOpts(an,[f(S2.L),f(S2.R),q,t==='最大'?mi:mx]),e:X(S2.p)+expl(a,S2.p,q,S2.L,S2.R,t),g:{m:n,S:S2}}}
   const vt=Math.random()<.5,ma=a>0,E=vt?(ma?'最小':'最大'):(ma?'最大':'最小');let v,rng,cor,ws,gS,ctr;
   if(n===1){v='p';rng='（'+fm(L)+' ≦ x ≦ '+fm(R)+'）';ctr='中央は x='+fm(mid);
     if(vt){cor=fm(L)+' ≦ p ≦ '+fm(R);ws=['p ≦ '+fm(L),'p ≧ '+fm(R),fm(L)+' ≦ p ≦ '+fm(mid)];gS={a,p:L+1,q,L,R}}
     else{cor='p < '+fm(mid);ws=['p > '+fm(mid),'p < '+fm(L),'p > '+fm(R)];gS={a,p:L,q,L,R}}}
-  else if(n===2){v='t';rng='（t ≦ x ≦ t+'+w+'）';ctr='中央は x=t+'+fm(w/2);
-    if(vt){cor=fm(p-w)+' ≦ t ≦ '+fm(p);ws=['t ≦ '+fm(p-w),'t ≧ '+fm(p),fm(p-w)+' ≦ t ≦ '+fm(p-w/2)];gS={a,p,q,L:p-1,R:p-1+w}}
-    else{cor='t > '+fm(p-w/2);ws=['t < '+fm(p-w/2),'t > '+fm(p),'t < '+fm(p-w)];gS={a,p,q,L:p,R:p+w}}}
+  else if(n===2){v='L';rng='（L ≦ x ≦ L+'+w+'）';ctr='中央は x=L+'+fm(w/2);
+    if(vt){cor=fm(p-w)+' ≦ L ≦ '+fm(p);ws=['L ≦ '+fm(p-w),'L ≧ '+fm(p),fm(p-w)+' ≦ L ≦ '+fm(p-w/2)];gS={a,p,q,L:p-1,R:p-1+w}}
+    else{cor='L > '+fm(p-w/2);ws=['L < '+fm(p-w/2),'L > '+fm(p),'L < '+fm(p-w)];gS={a,p,q,L:p,R:p+w}}}
   else{v='R';rng='（'+fm(L)+' ≦ x ≦ R）';ctr='中央は x=('+fm(L)+'+R)/2';
     if(vt){cor='R ≧ '+fm(p);ws=['R ≦ '+fm(p),'R > '+fm(2*p-L),'R < '+fm(2*p-L)];gS={a,p,q,L,R:p+1}}
     else{cor='R > '+fm(2*p-L);ws=['R < '+fm(2*p-L),'R > '+fm(p),'R < '+fm(p)];gS={a,p,q,L,R:2*p-L+1}}}
   ws=[...new Set(ws.filter(x=>x!==cor))].slice(0,3);
-  return{u:m,h:'f(x) = '+FE(a,n===1?'p':p,q)+rng+'について、'+E+'値を'+(vt?'頂点':'右端だけ')+'でとるのは、'+v+' がどの範囲のときか。',...mc(cor,ws),
-    e:vt?'軸 x=p が定義域の内側（端を含む）にあるとき、'+E+'値は頂点でとる。'+v+' で表すと '+cor+'。':E+'値は軸から遠い端でとる。右端だけでとるのは、軸が定義域の中央より左にあるとき（'+ctr+'）。'+v+' で表すと '+cor+'。',g:{m:n,S:gS}}}
+  return{u:m,h:'f(x) = '+F(n===1?'p':p)+rng+'について、'+E+'値を'+(vt?'頂点':'右端だけ')+'でとるのは、'+v+' がどの範囲のときか。',...mc(cor,ws),
+    e:X(n===1?'p':p)+(vt?'軸 x=p が定義域の内側（端を含む）にあるとき、'+E+'値は頂点でとる。'+v+' で表すと '+cor+'。':E+'値は軸から遠い端でとる。右端だけでとるのは、軸が定義域の中央より左にあるとき（'+ctr+'）。'+v+' で表すと '+cor+'。'),g:{m:n,S:gS},qa:{n,a,p,q,L,R,w,E,vt,cor}}}
 function gT(){let a,p,q,L,R;do{a=pick([1,2,-1,-2]);p=ri(-3,5);q=ri(-3,3);L=ri(-3,1);R=L+ri(3,5)}while(p===(L+R)/2);
-  const f=x=>a*(x-p)**2+q,[mx,mn]=mm(a,p,q,L,R),cd=[[L,f(L)],[R,f(R)]];if(p>=L&&p<=R)cd.push([p,q]);
+  const ex=Math.random()<.5,f=x=>a*(x-p)**2+q,[mx,mn]=mm(a,p,q,L,R),cd=[[L,f(L)],[R,f(R)]];if(p>=L&&p<=R)cd.push([p,q]);
   const xAt=v=>cd.find(c=>c[1]===v)[0],tf=[Math.random()<.5,Math.random()<.5,Math.random()<.5];
   const wx=pick([L,R,p].filter(x=>x!==xAt(mn))),wvs=[f(L),f(R),q].filter(v=>v!==mx),wv=wvs.length?pick(wvs):mx+1;
   const st=[tf[0]?'軸は直線 x = '+fm(p)+' である。':'軸は直線 x = '+fm(p===0?1:-p)+' である。',tf[1]?'最大値は '+fm(mx)+' である。':'最大値は '+fm(wv)+' である。',tf[2]?'最小値は x = '+fm(xAt(mn))+' でとる。':'最小値は x = '+fm(wx)+' でとる。'];
   const nm=['ア','イ','ウ'],lab=k=>k===7?'ア・イ・ウ すべて':k===0?'すべて誤り':nm.filter((_,i)=>k>>i&1).join('・')+(k===1||k===2||k===4?' のみ':'');
   const cm=tf[0]*1+tf[1]*2+tf[2]*4,others=shuffle([0,1,2,3,4,5,6,7].filter(k=>k!==cm)).slice(0,3);
-  return{u:'t',h:'f(x) = '+FE(a,p,q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）について、次のア〜ウのうち正しい記述の組み合わせを選べ。<br>ア　'+st[0]+'<br>イ　'+st[1]+'<br>ウ　'+st[2],...mc(lab(cm),others.map(lab)),
-    e:'ア：'+(tf[0]?'○':'×')+'（軸は x='+fm(p)+'）　イ：'+(tf[1]?'○':'×')+'（最大値は '+fm(mx)+'）　ウ：'+(tf[2]?'○':'×')+'（最小値 '+fm(mn)+' は x='+fm(xAt(mn))+'）。',g:{m:1,S:{a,p,q,L,R}}}}
-function gen(k){return k==='v'?gV():k==='f'?gF():k==='t'?gT():gP(k,Math.random()<.5?'num':'cond')}
+  return{u:'t',h:'f(x) = '+FG(ex,a,p,q)+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）について、次のア〜ウのうち正しい記述の組み合わせを選べ。<br>ア　'+st[0]+'<br>イ　'+st[1]+'<br>ウ　'+st[2],...mc(lab(cm),others.map(lab)),
+    e:EXN(ex,a,p,q)+'ア：'+(tf[0]?'○':'×')+'（軸は x='+fm(p)+'）　イ：'+(tf[1]?'○':'×')+'（最大値は '+fm(mx)+'）　ウ：'+(tf[2]?'○':'×')+'（最小値 '+fm(mn)+' は x='+fm(xAt(mn))+'）。',g:{m:1,S:{a,p,q,L,R}}}}
+/* 逆問題：最大値・最小値が与えられて、定数 a を求める */
+function gR(){
+  if(Math.random()<.5){
+    let al,p,L,R;do{al=pick([1,2,-1,-2]);p=ri(-2,4);L=ri(-3,1);R=L+ri(3,5)}while(p===(L+R)/2);
+    const aT=ri(-4,4),b=-2*al*p,g=x=>al*x*x+b*x,cd=[[L,g(L)],[R,g(R)]];if(p>=L&&p<=R)cd.push([p,g(p)]);
+    const tt=pick(['最大','最小']),vs=cd.map(c=>c[1]),ext=tt==='最大'?Math.max(...vs):Math.min(...vs),oth=tt==='最大'?Math.min(...vs):Math.max(...vs),M=ext+aT,xe=cd.find(c=>c[1]===ext)[0];
+    return{u:'r',h:'f(x) = '+POLY(al,b,0)+'＋a（'+fm(L)+' ≦ x ≦ '+fm(R)+'）の'+tt+'値が '+fm(M)+' であるとき、定数 a の値を求めよ。',...numOpts(aT,[M+al*p*p,M-g(L),M-g(R),M-oth]),
+      e:'平方完成すると f(x) = '+FE(al,p,-al*p*p)+'＋a。軸は x='+fm(p)+'。定義域 '+fm(L)+' ≦ x ≦ '+fm(R)+' の'+tt+'値は x='+fm(xe)+' のとき '+fm(ext)+'＋a。'+fm(ext)+'＋a = '+fm(M)+' より a = '+fm(aT)+'。',qa:{r:1,al,p,L,R,tt,M,aT}}}
+  let a,p,q,L,R;do{a=pick([1,2,-1,-2]);p=ri(-2,4);q=ri(-3,3);L=ri(-3,1);R=L+ri(3,5)}while(Math.abs(L-p)===Math.abs(R-p));
+  const dl=Math.abs(L-p),dr=Math.abs(R-p),d=Math.max(dl,dr),far=dl>dr?L:R,pos=a>0,tt=pos?'最大':'最小',M=a*d*d+q;
+  const ws=[...new Set([-a,2*a,a+1,a-1,3*a,-2*a].filter(v=>v!==a&&v!==0))];
+  return{u:'r',h:'f(x) = '+(p===0?'ax²':'a(x'+(p>0?'−':'＋')+Math.abs(p)+')²')+(q?(q>0?'＋':'−')+Math.abs(q):'')+'（'+fm(L)+' ≦ x ≦ '+fm(R)+'）の'+tt+'値が '+fm(M)+' になるような、'+(pos?'正':'負')+'の定数 a の値を求めよ。',...mc(fm(a),shuffle(ws).slice(0,3).map(fm)),
+    e:'軸は x='+fm(p)+'。定義域の端のうち軸から遠いのは x='+fm(far)+'（距離 '+d+'）。a'+(pos?'＞0':'＜0')+' のとき'+tt+'値は遠い端でとるので、a·'+d+'²'+(q?(q>0?'＋':'−')+Math.abs(q):'')+' = '+fm(M)+'。よって a = '+fm(a)+'。',g:{m:1,S:{a,p,q,L,R}},qa:{r:2,a,p,q,L,R,tt,M}}}
+function gen(k){return k==='v'?gV():k==='f'?gF():k==='t'?gT():k==='r'?gR():gP(k,Math.random()<.5?'num':'cond')}
 function start(k,rev){unitK=k;Q=[];
-  if(rev)Q=shuffle(LS.get('mx_wrong',[])).slice(0,10);
-  else for(let i=0;i<10;i++){let q,c=0;do{q=gen(k)}while(Q.some(x=>x.h===q.h)&&c++<30);Q.push(q)}
+  if(rev)Q=shuffle(wrongList()).slice(0,10);
+  else for(let i=0;i<10;i++){let q,c=0;do{q=gen(k==='mix'?pick(U).k:k)}while(Q.some(x=>x.h===q.h)&&c++<30);Q.push(q)}
   qi=0;sc=0;go('drill');showQ()}
 function showQ(){const q=Q[qi],u=U.find(x=>x.k===q.u)||{t:''};
-  $('#dq').innerHTML='<div class="note">'+(qi+1)+' / '+Q.length+'　'+u.t+'</div><p class="qt">'+q.h+'</p>'+'<button class="rvb" id="rv">タップして答えの候補を表示</button><div id="ops" hidden>'+q.o.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div><div id="fb"></div>';
+  $('#dq').innerHTML='<div class="note">'+(qi+1)+' / '+Q.length+'　'+u.t+'</div><p class="qt">'+q.h+'</p>'+'<button class="rvb" id="rv">タップして答えの候補を表示</button><div id="ops" hidden>'+q.o.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div><div id="fb" aria-live="polite"></div>';
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickAns(+b.dataset.i));
   $('#rv').onclick=()=>{$('#rv').hidden=true;$('#ops').hidden=false}}
 function pickAns(i){const q=Q[qi],ok=i===q.a;FX.cheer(ok);
   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const j=+b.dataset.i;if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
-  const r=LS.get('mx_rec',{}),x=r[q.u]||{c:0,n:0};x.n++;if(ok)x.c++;r[q.u]=x;LS.set('mx_rec',r);
-  const id=z=>z.h+z.o.join('|');let w=LS.get('mx_wrong',[]).filter(z=>id(z)!==id(q));if(!ok)w.push(q);LS.set('mx_wrong',w.slice(-40));if(ok)sc++;
-  $('#fb').innerHTML='<div class="fb '+(ok?'ok':'ng')+'"><b>'+(ok?'正解！':'不正解')+'</b><p>'+q.e+'</p>'+(q.g?'<button onclick="seeGraph()">グラフで確かめる</button>':'')+'<button class="p" onclick="nextQ()">'+(qi+1<Q.length?'次の問題へ':'結果を見る')+'</button></div>'}
-function seeGraph(){const g=Q[qi].g;fromQ=true;go('graph');setMode(g.m);S={...g.S};render()}
+  const r=LS.get('quad-maxmin-rec',{}),x=r[q.u]||{c:0,n:0};x.n++;if(ok)x.c++;r[q.u]=x;LS.set('quad-maxmin-rec',r);
+  let w=wrongList().filter(z=>z.h!==q.h);if(!ok)w.push(q);LS.set('quad-maxmin-wrong',w.slice(-40));if(ok)sc++;
+  $('#fb').innerHTML='<div class="fb '+(ok?'ok':'ng')+'"><b>'+(ok?'正解！':'不正解')+'</b><p>'+q.e+'</p>'+(q.g?'<button onclick="seeGraph()">グラフで確かめる</button>':'')+'<button class="p" onclick="nextQ()">'+(qi+1<Q.length?'次の問題へ':'結果を見る')+'</button></div>';
+  const nb=$('#fb .p');if(nb&&nb.focus)nb.focus()}
+const clampS=o=>{const c=(v,a,b)=>Math.max(a,Math.min(b,v));return{...o,p:c(o.p,-5,9),L:c(o.L,-5,9),R:c(o.R,-5,9),q:c(o.q,-5,5)}};
+function seeGraph(){const g=Q[qi].g;fromQ=true;go('graph');setMode(g.m);S=clampS(g.S);render()}
 function nextQ(){qi++;if(qi<Q.length)return showQ();
   const p=Math.round(sc/Q.length*100);if(sc===Q.length&&Q.length>=5)setTimeout(()=>FX.big('🎊 全問正解！おめでとう！'),250);
-  $('#dq').innerHTML='<h2 style="margin:4px 0">'+sc+' / '+Q.length+' 問正解</h2><p>'+(p>=80?'よくできました！':p>=50?'あと一歩。間違えた問題は「復習」に入っています。':'解説を読んで、もう一度挑戦しよう。')+'</p><div class="btns">'+(unitK==='review'?'':'<button class="p" onclick="start(\''+unitK+'\')">もう一度（別の問題）</button>')+'<button onclick="go(\'home\')">メニューへ</button></div>'}
+  if(unitK!=='review'){const r=LS.get('quad-maxmin-rec',{}),x=r[unitK]||{c:0,n:0};x.last=sc;x.best=Math.max(x.best||0,sc);r[unitK]=x;LS.set('quad-maxmin-rec',r)}
+  $('#dq').innerHTML='<h2 style="margin:4px 0">'+sc+' / '+Q.length+' 問正解</h2><p>'+(p>=80?'よくできました！':p>=50?'あと一歩。間違えた問題は「復習」に入っています。':'解説を読んで、もう一度挑戦しよう。')+'</p><div class="btns" style="flex-wrap:wrap">'+(unitK==='review'?'':'<button class="p" onclick="start(\''+unitK+'\')">もう一度（別の問題）</button>')+(wrongList().length?'<button onclick="start(\'review\',1)">間違えた問題だけもう一度</button>':'')+'<button onclick="go(\'home\')">メニューへ</button></div>'}
 let HIT=[],GV={X0:-5,X1:9,w:1,h:1},DR=null;
 (function(){
   const cvs=$('#cv');
@@ -385,19 +414,22 @@ let HIT=[],GV={X0:-5,X1:9,w:1,h:1},DR=null;
   const hitAt=p=>{let b=null,bd=26;HIT.forEach(o=>{const d=Math.hypot(o.px-p.x,o.py-p.y);if(d<bd){bd=d;b=o}});return b};
   const xOf=px=>Math.round((GV.X0+px/GV.w*(GV.X1-GV.X0))*2)/2;
   cvs.addEventListener('touchstart',e=>{if(e.touches[0]&&hitAt(pos(e.touches[0])))e.preventDefault()},{passive:false});
-  cvs.addEventListener('pointerdown',e=>{const p=pos(e),o=hitAt(p);if(!o)return;stop();DR={end:o.end,sx:p.x,moved:false};cvs.setPointerCapture(e.pointerId);e.preventDefault()});
+  cvs.addEventListener('pointerdown',e=>{const p=pos(e),o=hitAt(p);if(!o||o.end==='N')return;stop();DR={end:o.end,sx:p.x,moved:false};cvs.setPointerCapture(e.pointerId);e.preventDefault()});
   cvs.addEventListener('pointermove',e=>{const p=pos(e);
     if(!DR){cvs.style.cursor=hitAt(p)?'pointer':'default';return}
     if(Math.abs(p.x-DR.sx)>6)DR.moved=true;if(!DR.moved||DR.end==='V')return;
     const x=Math.max(-5,Math.min(9,xOf(p.x)));
-    if(DR.end==='L')S.L=Math.min(x,S.R-.5);else S.R=Math.max(x,S.L+.5);render()});
-  const up=()=>{if(!DR)return;const d=DR;DR=null;if(d.moved)return;
-    if(d.end==='L')S.L=Math.max(-5,S.L-1);else if(d.end==='R')S.R=Math.min(9,S.R+1);else{S.L=Math.max(-5,S.L-1);S.R=Math.min(9,S.R+1)}render()};
+    if(DR.end==='P')S.p=x;
+    else if(mode===2){const c0=DR.end==='L'?S.L:S.R;let d=x-c0;d=Math.max(-5-S.L,Math.min(9-S.R,d));S.L+=d;S.R+=d}
+    else if(DR.end==='L')S.L=Math.min(x,S.R-.5);else S.R=Math.max(x,S.L+.5);
+    render()});
+  const up=()=>{if(!DR)return;const d=DR;DR=null;if(d.moved||d.end==='P')return;
+    if(d.end==='L')S.L=Math.max(-5,S.L-1);else if(d.end==='R')S.R=Math.min(9,S.R+1);else if(mode===3)S.R=Math.min(9,S.R+1);else{S.L=Math.max(-5,S.L-1);S.R=Math.min(9,S.R+1)}render()};
   cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',()=>{DR=null});
 })();
 
-let G2=LS.get('mx_g2b','off');
-function setG2(v){G2=v;LS.set('mx_g2b',v);$('#g2b').hidden=v==='off';$('#t2').classList.toggle('on',v==='on');$('#t2').setAttribute('aria-pressed',v==='on');$('#t2 .tx').textContent=v==='on'?'オン':'オフ';if(v==='on')draw2()}
+let G2=LS.get('quad-maxmin-g2','off');
+function setG2(v){G2=v;LS.set('quad-maxmin-g2',v);$('#g2b').hidden=v==='off';$('#t2').classList.toggle('on',v==='on');$('#t2').setAttribute('aria-pressed',v==='on');$('#t2 .tx').textContent=v==='on'?'オン':'オフ';if(v==='on')draw2()}
 $('#t2').onclick=()=>setG2(G2==='on'?'off':'on');setG2(G2);
 setMode(1);go('home');
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#off').textContent='✓ オフラインでも使えます（保存済み）'}).catch(()=>{})});
