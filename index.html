@@ -71,8 +71,8 @@ canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:8px}
 </div>
 <div class="card">
   <div class="eq" id="eq"></div>
-  <canvas id="cv"></canvas>
-  <div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大　<span class="sw" style="background:var(--min)"></span>最小　破線：軸　帯：定義域</div>
+  <canvas id="cv" style="touch-action:pan-y"></canvas>
+  <div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大　<span class="sw" style="background:var(--min)"></span>最小　破線：軸　帯：定義域<br>赤・緑の点や、範囲の両端の青い丸（↔）をドラッグすると範囲が動きます。タップすると範囲が1ずつ広がります。</div>
 </div>
 <div class="card"><div class="note" id="ptitle" style="font-weight:700;color:var(--fg);margin-bottom:4px"></div><canvas id="cv2" style="aspect-ratio:16/9"></canvas><div class="note" style="margin-top:6px"><span class="sw" style="background:var(--max)"></span>最大値　<span class="sw" style="background:var(--min)"></span>最小値　縦の点線：場合分けの境目　実線：いまの位置</div></div>
 <div class="card" id="tbl"></div>
@@ -121,7 +121,7 @@ function info(){
 function draw(){
   const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  const X0=-5,X1=9,Y0=-8,Y1=12;
+  const X0=-5,X1=9,Y0=-8,Y1=12;GV={X0,X1,w,h};HIT=[];
   const sx=x=>(x-X0)/(X1-X0)*w, sy=y=>h-(y-Y0)/(Y1-Y0)*h;
   ctx.clearRect(0,0,w,h);
   ctx.font='11px system-ui';ctx.textAlign='center';
@@ -140,11 +140,12 @@ function draw(){
   if(S.R>S.L)path(S.L,S.R,4,1);
   // points
   const I=info();
-  const dot=(x,y,c,lab,dy)=>{const px=sx(x),py=sy(y);if(py<0||py>h)return;ctx.fillStyle=c;ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();ctx.strokeStyle=css('--card');ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=c;ctx.font='bold 12px system-ui';ctx.fillText(lab,Math.min(w-30,Math.max(30,px)),py+dy)};
+  const dot=(x,y,c,lab,dy)=>{const px=sx(x),py=sy(y);if(py<0||py>h)return;HIT.push({px,py,end:x===S.L?'L':x===S.R?'R':'V'});ctx.strokeStyle=c;ctx.globalAlpha=.3;ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,12,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=c;ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();ctx.strokeStyle=css('--card');ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=c;ctx.font='bold 12px system-ui';ctx.fillText(lab,Math.min(w-30,Math.max(30,px)),py+dy)};
   I.xmin.forEach(x=>dot(x,I.mn,css('--min'),'最小 '+fm(I.mn),I.mn<=I.mx&&S.a>0?20:18));
   I.xmax.forEach(x=>dot(x,I.mx,css('--max'),'最大 '+fm(I.mx),-12));
   ctx.font='11px system-ui';ctx.fillStyle=css('--acc');
   ctx.fillText('p='+fm(S.p),Math.min(w-20,Math.max(20,sx(S.p))),12);
+  [['L',S.L],['R',S.R]].forEach(([e,x])=>{const px=sx(x),py=h-20;HIT.push({px,py,end:e});ctx.fillStyle=css('--acc');ctx.beginPath();ctx.arc(px,py,10,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-5,py);ctx.lineTo(px+5,py);ctx.moveTo(px-5,py);ctx.lineTo(px-2,py-3);ctx.moveTo(px-5,py);ctx.lineTo(px-2,py+3);ctx.moveTo(px+5,py);ctx.lineTo(px+2,py-3);ctx.moveTo(px+5,py);ctx.lineTo(px+2,py+3);ctx.stroke()});
 }
 let PB=null,ans=false;
 const FE=(a,pp,q,xs='x')=>{const c=a===1?'':a===-1?'−':fm(a);let b;if(typeof pp==='string')b='('+xs+'−'+pp+')';else b=pp===0?(/[+−]/.test(xs)?'('+xs+')':xs):'('+xs+(pp>0?'−':'+')+fm(Math.abs(pp))+')';return c+b+'²'+(q===0?'':(q>0?'+':'−')+fm(Math.abs(q)))};
@@ -324,6 +325,24 @@ function seeGraph(){const g=Q[qi].g;fromQ=true;go('graph');setMode(g.m);S={...g.
 function nextQ(){qi++;if(qi<Q.length)return showQ();
   const p=Math.round(sc/Q.length*100);
   $('#dq').innerHTML='<h2 style="margin:4px 0">'+sc+' / '+Q.length+' 問正解</h2><p>'+(p>=80?'よくできました！':p>=50?'あと一歩。間違えた問題は「復習」に入っています。':'解説を読んで、もう一度挑戦しよう。')+'</p><div class="btns">'+(unitK==='review'?'':'<button class="p" onclick="start(\''+unitK+'\')">もう一度（別の問題）</button>')+'<button onclick="go(\'home\')">メニューへ</button></div>'}
+let HIT=[],GV={X0:-5,X1:9,w:1,h:1},DR=null;
+(function(){
+  const cvs=$('#cv');
+  const pos=e=>{const r=cvs.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  const hitAt=p=>{let b=null,bd=26;HIT.forEach(o=>{const d=Math.hypot(o.px-p.x,o.py-p.y);if(d<bd){bd=d;b=o}});return b};
+  const xOf=px=>Math.round((GV.X0+px/GV.w*(GV.X1-GV.X0))*2)/2;
+  cvs.addEventListener('touchstart',e=>{if(e.touches[0]&&hitAt(pos(e.touches[0])))e.preventDefault()},{passive:false});
+  cvs.addEventListener('pointerdown',e=>{const p=pos(e),o=hitAt(p);if(!o)return;stop();DR={end:o.end,sx:p.x,moved:false};cvs.setPointerCapture(e.pointerId);e.preventDefault()});
+  cvs.addEventListener('pointermove',e=>{const p=pos(e);
+    if(!DR){cvs.style.cursor=hitAt(p)?'pointer':'default';return}
+    if(Math.abs(p.x-DR.sx)>6)DR.moved=true;if(!DR.moved||DR.end==='V')return;
+    const x=Math.max(-5,Math.min(9,xOf(p.x)));
+    if(DR.end==='L')S.L=Math.min(x,S.R-.5);else S.R=Math.max(x,S.L+.5);render()});
+  const up=()=>{if(!DR)return;const d=DR;DR=null;if(d.moved)return;
+    if(d.end==='L')S.L=Math.max(-5,S.L-1);else if(d.end==='R')S.R=Math.min(9,S.R+1);else{S.L=Math.max(-5,S.L-1);S.R=Math.min(9,S.R+1)}render()};
+  cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',()=>{DR=null});
+})();
+
 setMode(1);go('home');
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#off').textContent='✓ オフラインでも使えます（保存済み）'}).catch(()=>{})});
 else if(location.protocol==='file:')$('#off').textContent='ネット接続なしで動作中';
